@@ -1,0 +1,104 @@
+
+**Text to Image (Prompt → Static Image)** 
+Most scenarios here are addressable through structured prompt engineering, negative prompts, seed locking, reference images, and model-specific settings (e.g., FLUX.2, Ideogram, Midjourney V7+). Tools like custom model training or brand-locking features further help. Sources confirm these techniques reduce variability and improve production readiness in advertising workflows.
+- **Consistent brand characters/mascots across variants**: Use seed locking + detailed character reference descriptions (age, features, clothing) repeated across generations. Upload 1-10 reference images for multi-reference consistency in models like FLUX.2. Combine with templates for style/keywords in fixed order. This maintains identity for campaigns. 
+- **Accurate product details/packaging/colors/logos/textures**: Explicitly describe materials, surfaces, lighting, and camera specs in prompts (e.g., &quot;matte-black skincare bottle, subsurface scattering on label, soft diffused daylight&quot;). Use product physics-aware models or reference photos. Negative prompts exclude distortions. 
+- **Readable/correct brand text/taglines/typography**: Switch to text-strong models (Ideogram best; avoid pure artistic ones like early Midjourney). Phrase as &quot;write [exact text] in [font/style], bold sans-serif, high contrast, legible typography.&quot; Add negative prompts: &quot;distorted letters, illegible text, kerning errors.&quot; Post-edit in tools if needed. 
+- **Precise composition/lighting/perspective/camera angles**: Structure prompts with camera/lens details (e.g., &quot;shot on 50mm lens, shallow depth of field, soft natural lighting from left&quot;). Use ControlNet-style conditioning or reference images for composition. Iterative refinement via prompt weighting (::2 for emphasis). 
+- **Avoiding generic/&quot;AI sheen&quot; outputs**: Add style references, mood boards, and negative prompts (&quot;generic stock photo, AI sheen, overly polished, low originality&quot;). Train custom models on brand assets (10-15 images) for consistency. 
+- **Complex multi-element scenes (anatomy, poses, interactions)**: Break into layered prompts; use negative prompts for &quot;extra limbs, deformities, unnatural poses.&quot; Reference images + seed locking help. Models like FLUX.2 excel at coherent compositions. 
+- **Cultural/diversity representation without biases**: Explicit &quot;diversity boosters&quot; and negative prompt libraries (e.g., exclude stereotypes; include &quot;inclusive, representative groups&quot;). Prompt engineering for diversity courses/tools recommended. 
+- **Photorealistic vs. stylized consistency**: Define style early in prompt sequence (style → media → scene). Use presets/templates and reference images for switching while locking core elements. 
+- **Fine details (reflections/shadows/weather)**: Detailed material/surface + lighting descriptions (e.g., &quot;natural shadows, crisp reflections, fabric folds&quot;). High-resolution settings and iterative prompting. 
+- **Multiple high-variation concepts with brand guidelines**: Generate variants from locked seeds/references; track visual language in conversational tools. A/B test at scale. 
+- **Unpredictable results from same prompt**: Lock seeds, use fixed prompt templates/ordering, and reference images for reproducibility. 
+- **Seamless key visuals with text/product/background**: Combine text-strong models + structured prompts; inpaint text post-generation if needed. 
+- **Copyright-like training data bleed/similarity to existing ads**: Hard to eliminate fully due to model training data. Use negative prompts (&quot;no existing ad styles&quot;) and custom-trained models on proprietary assets. Human review still required for brand safety. 
+- **Realistic materials/physics (liquids/food/fabric)**: Explicit surface/material prompts + physics-aware models (e.g., product photography templates). 
+- **Print-ready/high-res without artifacts**: Generate at high resolution; upscale with dedicated tools. Artifacts reduced via detailed prompts, but heavy post-production often still needed for final print.
+**Text to Video (Prompt → Video Clip)** 
+Solutions lean on image-to-video hybrids, motion brushes, detailed action prompts, and short-clip iteration (stitching in post). Longer/narrative work remains challenging due to clip limits and continuity.
+- **Character/face/outfit consistency across shots**: Use reference images + image-to-video mode (superior to pure text-to-video). Detailed subject redescription in every prompt; tools like Kling excel here. Seed/fixed references for multi-scene. 
+- **Realistic motion/physics/interactions**: Simple motion descriptions first (&quot;turns head and laughs, wind sways fabric&quot;). Use motion brushes or reference videos for control. Physics improves in 2026 models but complex interactions (group dances) often need post-fix. 
+- **Camera work/pacing/transitions/angles**: Explicit camera prompts (&quot;slow dolly zoom, cinematic push-in&quot;). Models like Runway/Veo support advanced camera semantics; test short clips iteratively. 
+- **Coherent storytelling/narrative flow**: Break into short clips (8-10s max) and stitch. Pure text-to-video unpredictable; image-to-video + consistent references better for sequences. Full narratives still require human editing. 
+- **Readable/timed text overlays/logos**: Generate base video then overlay in post (or use text-strong image models first). In-prompt text often warps; negative prompts help but not foolproof. 
+- **Avoiding uncanny valley/stiff performances**: Reference real footage or images; prompt natural expressions/mannerisms. Kling/Runway improving but &quot;AI sheen&quot; persists in human-focused ads. 
+- **Longer sequences/multi-scene without errors**: Clip limits (8-10s) and continuity issues inherent; generate short consistent shots + stitch. No full fix yet—tools improve but longer outputs degrade. 
+- **Brand tone/music sync/emotional arc**: Embed brand guidelines in prompts; sync via post. Visual tone via style references. 
+- **Complex multi-subject interactions**: Reference images + simple actions; advanced motion control emerging but physics glitches common in groups. 
+- **Consistent style/lighting across video**: Reference images + repeated style descriptors. 
+- **Culturally nuanced/diverse representations**: Diversity boosters in prompts; human oversight for biases (amplifies in motion). 
+- **Short clip limits/poor extension**: Inherent to current models; extend via frame-by-frame or post tools (no full native fix). 
+- **Visual bugs (morphing/artifacts during movement)**: High-quality references + conservative motion prompts reduce; iterative generation. 
+- **High-production-value without heavy cleanup**: Possible for short clips with references; complex ads still need post (improving rapidly but not eliminated). 
+- **Balancing prompt precision for creative + technical specs**: Use SAECS framework (Subject-Action-Environment-Camera-Style) + parameters (duration, aspect ratio, frame rate).
+**Image to Video (Reference Image + Prompt → Animated Video)** 
+Strongest category for solutions via reference strength controls, motion-only prompts, and driving videos.
+- **Preserving exact subject identity/details while adding motion**: Upload high-fidelity reference; use &quot;@Reference&quot; tags or strength sliders (focus prompt on *changes* only, not restating image). Kling/Seedance excel at locking. 
+- **Avoiding distortions/&quot;melting&quot; in faces/products**: High-res reference + conservative motion (simple actions first). Motion control/reference-to-video modes lock geometry. 
+- **Controlling motion type/speed/naturalness**: Describe action precisely (&quot;slow head turn, natural fabric sway&quot;); use driving video references for physics. 
+- **Maintaining background/lighting/environment**: Anchor reference strongly; prompt only motion/environment tweaks. 
+- **Realistic physics on reference subject**: Natural phrasing + models with temporal consistency (Kling strong). 
+- **Stable text/logos during animation**: Generate without text or overlay post; in-prompt text distorts—use image-first workflow. 
+- **Smooth camera movements/transitions**: Explicit camera prompts + reference consistency. 
+- **Multi-subject selective motion**: Mask or reference selectively (emerging in 2026 tools). 
+- **Brand-consistent style from mixed sources**: Style transfer keywords + reference. 
+- **Avoiding over-animation/unnatural looping**: Short durations + loop testing; reference strength adjustment. 
+- **Quality drop/flickering on complex details**: Clean/high-res references; denoise settings. 
+- **Variations while locking core reference**: Multiple generations from same reference with varied motion prompts. 
+- **Cultural/emotional nuance in animated humans**: Detailed expression prompts + real references. 
+- **Sound/sync indirectly via timing**: Visual timing prompts; audio added in post (most tools lack native). 
+- **Production-ready without cleanup**: Feasible for simple clips with references; complex still needs light post.
+**Image to Image (Reference Image + Prompt → New/Edited Image)** 
+Highly solvable via masking, strength controls, and targeted prompts.
+- **Preserving core elements while targeted changes**: Mask/inpaint only changed areas; high reference strength for locked parts. 
+- **Seamless inpainting/outpainting**: Use dedicated tools (e.g., Qwen Image-Edit, FLUX Fill); crop/stitch passes for clean seams. 
+- **Maintaining brand colors/lighting/style in new directions**: Style transfer with explicit brand references + color palette prompts. 
+- **Multiple coherent variants from hero image**: Iterative edits with locked references; generate series from same base. 
+- **Avoiding over-processing/&quot;AI creep&quot;**: Conservative strength + detailed fidelity prompts. 
+- **Precise control over changes vs. stays**: Masking + region-specific prompts (e.g., &quot;Magic Brush&quot;). 
+- **Fixing flaws in real photos while keeping photorealism**: Inpainting targeted areas + photorealistic descriptors. 
+- **Consistent style transfers (photo to illustration)**: Neural style transfer + references; apply selectively. 
+- **Resolution/quality loss on upscale/edit**: Dedicated upscalers post-generation. 
+- **Sharp/undistorted text/logos post-transformation**: Avoid heavy transforms on text areas or overlay post. 
+- **Culturally sensitive variations**: Diversity prompts + human review. 
+- **Balancing creativity with brand guidelines**: Lock elements via masks/references while varying others. 
+- **Print/social-ready without artifacts**: High-res generation + clean references. 
+- **Complex references with multiple focal points**: Multi-image editing tools (Qwen supports 1-3 inputs). 
+- **Iterating on feedback without losing essence**: Conversational tools that reference prior outputs.
+*Unsolvable/Limited Scenarios** 
+Some issues (e.g., perfect long-form narrative continuity, complete elimination of creative homogenization, or zero hallucinations in complex physics) persist due to inherent model stochasticity, training data limits, and clip-length constraints. Sources note creative sameness, brand safety risks, and need for human oversight remain in 2026. No single model solves everything—hybrid workflows (AI + post) are standard.
+Here are all the full, direct links to the sources I referenced and drew from when compiling the scenarios, challenges, and prompting/setting solutions in our conversation. These come from 2025–early 2026 industry reports, prompt engineering guides, model comparisons, and advertising-specific analyses on GenAI tools (text-to-image, text-to-video, image-to-video, image-to-image).
+I’ve grouped them loosely by relevance (challenges/brand safety vs. prompting techniques vs. video-specific) for easier navigation. Many sources overlap across categories, as consistency, artifacts (“AI sheen”), and control issues are recurring themes in advertising workflows.
+General Challenges in AI for Advertising (Brand Safety, Consistency, Authenticity, Uncanny Valley, Hallucinations)
+https://www.stackadapt.com/resources/blog/ai-advertising (AI risks, brand safety, bias, hallucinations in 2026)
+https://www.iab.com/insights/the-ai-gap-widens/ (Advertiser vs. consumer concerns, disclosure, AI in ads)
+https://www.mdpi.com/2076-3387/15/10/395 (Consumer attitudes toward AI-generated images, authenticity, bias)
+https://digiday.com/marketing/marketers-warm-to-ai-but-creative-challenges-and-legal-risks-still-loom/ (Uncanny valley, AI sheen, brand hesitation)
+https://www.campaignasia.com/article/ai-ads-and-the-uncanny-valley-problem/10e51cymjf3wpvkkmxu4qb5gao (Uncanny valley in AI ads)
+https://adage.com/trends-predictions/business-forecast/aa-creativity-predictions-2026/ (Creative predictions including synthetic sheen)
+https://www.sciencedirect.com/science/article/pii/S2212473X25000148 (Generative AI risks in marketing)
+Prompt Engineering & Text-to-Image Techniques (Midjourney, FLUX, Ideogram, etc.)
+https://letsenhance.io/blog/article/ai-text-prompt-guide/ (2026 prompt guide for Midjourney, Flux, etc.)
+https://medium.com/@cliprise/text-to-image-ai-in-2026-how-prompt-structure-determines-your-output-across-every-major-model-a431cf38dc2e (Prompt structure across models for advertising use cases)
+https://www.cliprise.app/learn/guides/best-practices/ai-prompt-engineering-complete-guide-2026 (Comprehensive 2026 prompt engineering)
+https://www.mindstudio.ai/blog/what-is-ideogram-v2/ (Ideogram text rendering and prompting)
+https://www.neolemon.com/blog/best-ai-image-generator/ (Ideogram for text in ads, model comparisons)
+https://yenra.com/ai/text-to-image/ (Text-to-image evolution and consistency in 2026)
+Text-to-Video & Image-to-Video Challenges/Solutions (Kling, Runway, Veo, consistency, motion)
+https://www.veo3ai.io/blog/veo-3-vs-runway-gen3-comparison-2026 (Model comparisons, camera/motion control)
+https://wavespeed.ai/blog/posts/kling-vs-runway-gen3-comparison-2026/ (Kling strengths in realism and consistency for ads)
+https://invideo.io/blog/kling-vs-sora-vs-veo-vs-runway/ (Character consistency, use cases in advertising)
+https://deepmind.google/models/veo/ (Official Veo prompting and controls)
+https://magichour.ai/blog/how-to-use-reference-images-in-image-to-video (Reference image techniques for image-to-video)
+https://www.aimagicx.com/blog/long-form-ai-video-character-consistency-guide-2026 (Character reference sheets and workflows)
+Image-to-Image / Editing (Inpainting, Outpainting, References)
+https://yingtu.ai/en/blog/nano-banana-inpaint (Nano Banana inpainting guide and techniques)
+https://www.rundiffusion.com/multi-image-prompt-guide (Multi-image/reference prompting)
+https://higgsfield.ai/blog/Top-Editing-Tool-in-2025-Nano-Banana-Pro-Inpaint (Inpainting best practices)
+Broader Industry Context (Workflows, Limitations)
+https://www.hubspot.com/state-of-marketing (2026 State of Marketing Report on AI usage)
+https://www.pixready.com/blog/cgi-vs-ai (Consistency and control comparisons)
+https://www.ibm.com/think/topics/generative-ai-marketing (Quality control and consistency challenges)
+Notes on Limitations: Some deeply inherent issues (e.g., perfect long-form narrative continuity without any stitching/post-work, or total elimination of stochastic variability/hallucinations) remain only partially mitigated due to the probabilistic nature of current models. No single source claims a complete “fix” in 2026—human oversight and hybrid workflows are still standard.

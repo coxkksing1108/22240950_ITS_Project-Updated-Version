@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AdGenius — Advertising Collaboration Framework</title>
+    <meta name="description" content="A practical framework mapping 60 real-world AdGenius scenarios for advertising creatives — from text-to-image consistency to video character control.">
+    <meta property="og:title" content="AdGenius — Advertising Collaboration Framework">
+    <meta property="og:description" content="Explore 60 real-world AdGenius scenarios, solutions, and source-backed guidance for advertising creatives.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        'brand-bg': '#faf9f7',
+                        'brand-card': '#ffffff',
+                        'brand-border': '#e8e6e1',
+                        'brand-text': '#1f2937',
+                        'brand-muted': '#6b7280',
+                        'accent-purple': '#7c3aed',
+                        'accent-blue': '#2563eb',
+                        'accent-pink': '#db2777',
+                        'accent-cyan': '#0891b2',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #faf9f7; color: #1f2937; }
+        .gradient-text {
+            background: linear-gradient(135deg, #7c3aed 0%, #2563eb 50%, #0891b2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .category-card {
+            transition: all 0.3s ease;
+        }
+        .category-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            border-color: rgba(124, 58, 237, 0.2);
+        }
+        .scenario-item {
+            transition: all 0.2s ease;
+        }
+        .scenario-item:hover {
+            background-color: rgba(124, 58, 237, 0.02);
+        }
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease-out;
+        }
+        .scroll-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .soft-shadow {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        }
+        .nav-blur {
+            background-color: rgba(250, 249, 247, 0.85);
+            backdrop-filter: blur(12px);
+        }
+        /* Preview Window */
+        .preview-window {
+            position: fixed;
+            width: 180px;
+            background: transparent;
+            border-radius: 0;
+            padding: 0;
+            pointer-events: none;
+            z-index: 200;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: all 0.2s ease;
+        }
+        .preview-window.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .preview-frame {
+            width: 180px;
+            height: 135px;
+            background: #1e293b;
+            border-radius: 0;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+        }
+        .preview-label {
+            display: none;
+        }
+        .preview-badge {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            font-size: 9px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            z-index: 20;
+        }
+        .preview-badge.visual { background: #a855f7; color: white; }
+        .preview-badge.motion { background: #3b82f6; color: white; }
+        .p-subj { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+
+        /* Preview visuals */
+        .preview-person { background: #334155; }
+        .preview-person::before { content: ''; position: absolute; top: 35%; left: 50%; width: 24px; height: 24px; background: #94a3b8; border-radius: 50%; transform: translate(-50%, -50%); }
+        .preview-person::after { content: ''; position: absolute; top: 65%; left: 50%; width: 40px; height: 30px; background: #64748b; border-radius: 20px 20px 0 0; transform: translate(-50%, -50%); }
+        .preview-product { background: #1e293b; }
+        .preview-product::before { content: ''; position: absolute; top: 50%; left: 50%; width: 50px; height: 50px; background: radial-gradient(circle, #475569 30%, #0f172a 70%); border-radius: 50%; transform: translate(-50%, -50%); box-shadow: inset 0 0 0 3px #64748b; }
+        .preview-cafe { background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%); }
+        .preview-cafe::before { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 40%; background: #92400e; opacity: 0.3; }
+        .preview-cafe::after { content: ''; position: absolute; top: 10%; right: 10%; width: 30%; height: 50%; background: rgba(255,255,255,0.4); border-radius: 4px; }
+        .preview-neon { background: #0f172a; }
+        .preview-neon::before { content: ''; position: absolute; top: 20%; left: 15%; width: 6px; height: 60%; background: #ec4899; border-radius: 3px; box-shadow: 0 0 15px #ec4899; animation: neonFlicker 2s infinite; }
+        .preview-neon::after { content: ''; position: absolute; top: 30%; right: 20%; width: 6px; height: 40%; background: #06b6d4; border-radius: 3px; box-shadow: 0 0 15px #06b6d4; }
+        .preview-golden-hour { background: radial-gradient(circle at 30% 50%, #fbbf24 0%, #f59e0b 40%, #7c2d12 100%); animation: glowPulse 3s ease-in-out infinite; }
+        .preview-rembrandt { background: #1f293b; }
+        .preview-rembrandt::before { content: ''; position: absolute; left: 0; top: 0; width: 35%; height: 100%; background: linear-gradient(90deg, rgba(245,158,11,0.5) 0%, transparent 100%); filter: blur(15px); }
+        .preview-softbox { background: radial-gradient(circle at 50% 30%, #ffffff 0%, #e2e8f0 50%, #94a3b8 100%); }
+        .preview-moonlight { background: linear-gradient(180deg, #0f172a 0%, #1e3a8a 100%); }
+        .preview-moonlight::before { content: ''; position: absolute; top: 15%; right: 20%; width: 20px; height: 20px; background: #e2e8f0; border-radius: 50%; box-shadow: 0 0 25px rgba(226,232,240,0.5); }
+        .preview-candlelight { background: #291208; }
+        .preview-candlelight::before { content: ''; position: absolute; bottom: 25%; left: 50%; width: 50px; height: 60px; background: radial-gradient(ellipse at center, rgba(251,191,36,0.5) 0%, transparent 70%); transform: translateX(-50%); animation: candleFlicker 1.2s ease-in-out infinite alternate; }
+        .preview-mcu { background: #334155; }
+        .preview-mcu::before { content: ''; position: absolute; top: 50%; left: 33%; width: 20px; height: 20px; background: #94a3b8; border-radius: 50%; transform: translate(-50%, -50%); }
+        .preview-mcu::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px); background-size: 33.3% 33.3%; pointer-events: none; }
+        .preview-wide { background: linear-gradient(180deg, #60a5fa 0%, #bfdbfe 60%, #166534 60%, #14532d 100%); }
+        .preview-wide::before { content: ''; position: absolute; bottom: 15%; left: 50%; width: 8px; height: 16px; background: #1f2937; border-radius: 4px 4px 0 0; transform: translateX(-50%); }
+        .preview-kodak { background: linear-gradient(45deg, #92400e, #b45309, #d97706); filter: sepia(0.6) contrast(1.1); }
+        .preview-kodak::before { content: ''; position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.15'/%3E%3C/svg%3E"); opacity: 0.3; }
+        .preview-commercial { background: linear-gradient(135deg, #ffffff 0%, #e0f2fe 50%, #fce7f3 100%); filter: saturate(1.4) contrast(1.1); }
+        .preview-pastel { background: linear-gradient(135deg, #fbcfe8 0%, #ddd6fe 50%, #bae6fd 100%); filter: blur(1px); }
+        .preview-street { background: linear-gradient(45deg, #000000, #1f293b); filter: grayscale(1) contrast(1.3); }
+        .preview-street::before { content: ''; position: absolute; top: 40%; left: 20%; width: 60%; height: 4px; background: #ffffff; transform: rotate(-15deg); opacity: 0.8; }
+        .preview-head-turn .p-subj { width: 28px; height: 28px; background: #a855f7; border-radius: 50%; animation: headTurn 2.5s ease-in-out infinite; }
+        .preview-walk-forward .p-subj { width: 20px; height: 20px; background: #3b82f6; border-radius: 4px; animation: walkForward 2s ease-in-out infinite; }
+        .preview-spin .p-subj { width: 30px; height: 30px; border: 3px solid #06b6d4; border-top-color: transparent; border-radius: 50%; animation: spin 1.2s linear infinite; }
+        .preview-steam-rain { background: #334155; }
+        .preview-steam-rain::before { content: ''; position: absolute; top: -50%; left: 0; width: 100%; height: 200%; background: repeating-linear-gradient(100deg, transparent 0px, transparent 6px, rgba(255,255,255,0.2) 6px, rgba(255,255,255,0.2) 7px); animation: rainFall 0.6s linear infinite; }
+        .preview-steam-rain::after { content: ''; position: absolute; bottom: 0; left: 30%; width: 8px; height: 40px; background: linear-gradient(0deg, rgba(255,255,255,0.2) 0%, transparent 100%); border-radius: 50%; animation: steamRise 2s ease-out infinite; filter: blur(4px); }
+        .preview-rustle { background: #166534; }
+        .preview-rustle::before { content: ''; position: absolute; top: 20%; left: 20%; width: 60%; height: 60%; background: #22c55e; border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; animation: rustle 1.5s ease-in-out infinite; }
+        .preview-flicker-steam { background: #0f172a; }
+        .preview-flicker-steam::before { content: ''; position: absolute; top: 25%; left: 20%; width: 8px; height: 40%; background: #ec4899; border-radius: 2px; animation: neonFlicker 1s infinite; box-shadow: 0 0 10px #ec4899; }
+        .preview-flicker-steam::after { content: ''; position: absolute; bottom: 0; left: 60%; width: 12px; height: 30px; background: rgba(255,255,255,0.15); border-radius: 50%; animation: steamRise 1.5s ease-out infinite; filter: blur(3px); }
+        .preview-waves { background: linear-gradient(180deg, #0c4a6e 0%, #0284c7 100%); }
+        .preview-waves::before { content: ''; position: absolute; bottom: -10px; left: -50%; width: 200%; height: 50px; background: repeating-radial-gradient(circle at 50% 0, #38bdf8 0, #0ea5e9 15px, #0284c7 30px); border-radius: 50% 50% 0 0 / 100% 100% 0 0; animation: waveMove 2s ease-in-out infinite alternate; }
+        .preview-snow-flame { background: #1e293b; }
+        .preview-snow-flame::before { content: ''; position: absolute; top: -20px; left: 0; width: 100%; height: 140%; background-image: radial-gradient(circle, white 1px, transparent 1px); background-size: 12px 12px; animation: snowFall 3s linear infinite; }
+        .preview-snow-flame::after { content: ''; position: absolute; bottom: 20%; left: 50%; width: 20px; height: 30px; background: linear-gradient(0deg, #f97316 0%, transparent 100%); border-radius: 50% 50% 20% 20%; transform: translateX(-50%); animation: flameDance 0.8s ease-in-out infinite alternate; filter: blur(2px); }
+        .preview-push-in .p-subj { width: 16px; height: 16px; background: #a855f7; border-radius: 50%; animation: pushIn 2.5s ease-out infinite; }
+        .preview-orbit { background: #0f172a; }
+        .preview-orbit::before { content: ''; position: absolute; top: 50%; left: 50%; width: 60px; height: 60px; border: 2px solid rgba(59,130,246,0.3); border-radius: 50%; transform: translate(-50%, -50%); }
+        .preview-orbit::after { content: ''; position: absolute; top: 50%; left: 50%; width: 10px; height: 10px; background: #60a5fa; border-radius: 50%; margin: -30px 0 0 -5px; animation: orbit 3s linear infinite; }
+        .preview-crane { background: linear-gradient(180deg, #60a5fa 0%, #166534 100%); }
+        .preview-crane::before { content: ''; position: absolute; bottom: 10%; left: 50%; width: 12px; height: 20px; background: #1f2937; border-radius: 2px; transform: translateX(-50%); }
+        .preview-crane::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(0deg, transparent 0%, rgba(0,0,0,0.3) 100%); animation: craneRise 3s ease-in-out infinite alternate; }
+        .preview-whip-pan { background: #334155; }
+        .preview-whip-pan::before { content: ''; position: absolute; top: 0; left: 0; width: 200%; height: 100%; background: repeating-linear-gradient(90deg, #475569 0px, #64748b 20px, #475569 40px); animation: whipPan 1.2s ease-in-out infinite; }
+        .preview-ease .p-subj { width: 14px; height: 14px; background: #a855f7; border-radius: 50%; animation: easeMove 2s ease-in-out infinite; }
+        .preview-fast .p-subj { width: 20px; height: 6px; background: #f59e0b; border-radius: 3px; animation: fastMove 0.7s ease-in-out infinite; }
+        .preview-loop .p-subj { width: 24px; height: 24px; background: #22c55e; border-radius: 4px; animation: loopMove 2s linear infinite; }
+        .preview-bounce .p-subj { width: 16px; height: 16px; background: #ec4899; border-radius: 50%; animation: bounceMove 1.2s ease-in-out infinite; }
+        .preview-zero-g .p-subj { width: 18px; height: 18px; background: #94a3b8; border-radius: 50%; animation: zeroG 3s ease-in-out infinite; }
+        .preview-ltr .p-subj { width: 20px; height: 20px; background: #ec4899; border-radius: 4px; animation: ltr 2.5s ease-in-out infinite; }
+        .preview-diagonal .p-subj { width: 16px; height: 16px; background: #f59e0b; border-radius: 50%; animation: diagonal 2s ease-in infinite; }
+        .preview-motion-blur { background: #1e293b; }
+        .preview-motion-blur::before { content: ''; position: absolute; top: 50%; left: 0; width: 100%; height: 8px; background: linear-gradient(90deg, transparent 0%, #f59e0b 30%, #f59e0b 70%, transparent 100%); transform: translateY(-50%); filter: blur(4px); animation: blurStreak 0.5s linear infinite; }
+        .preview-vanishing { background: radial-gradient(circle at 50% 50%, #1e293b 0%, #0f172a 100%); }
+        .preview-vanishing::before { content: ''; position: absolute; top: 50%; left: 50%; width: 4px; height: 4px; background: #60a5fa; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 10px rgba(96,165,250,0.1), 0 0 0 25px rgba(96,165,250,0.1), 0 0 0 45px rgba(96,165,250,0.1); animation: vanishPulse 2s ease-out infinite; }
+        .preview-fall .p-subj { width: 14px; height: 14px; background: #cbd5e1; border-radius: 50%; animation: fallDown 2.5s ease-in infinite; }
+        .preview-lift .p-subj { width: 16px; height: 16px; background: #06b6d4; border-radius: 4px; animation: liftUp 1.5s ease-out infinite; }
+        .preview-bg-move { background: #334155; }
+        .preview-bg-move::before { content: ''; position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; background: #f59e0b; border-radius: 50%; transform: translate(-50%, -50%); z-index: 2; }
+        .preview-bg-move::after { content: ''; position: absolute; top: 0; left: 0; width: 200%; height: 100%; background: repeating-linear-gradient(90deg, #475569 0px, #64748b 30px, #475569 60px); animation: bgScroll 2s linear infinite; }
+
+        @keyframes glowPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.15); } }
+        @keyframes candleFlicker { 0% { opacity: 0.7; transform: translateX(-50%) scale(1); } 100% { opacity: 1; transform: translateX(-50%) scale(1.1); } }
+        @keyframes neonFlicker { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+        @keyframes headTurn { 0%, 100% { transform: translate(-50%, -50%) rotate(0deg); } 25% { transform: translate(-50%, -50%) rotate(15deg); } 75% { transform: translate(-50%, -50%) rotate(-10deg); } }
+        @keyframes walkForward { 0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0.6; } 100% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; } }
+        @keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+        @keyframes rainFall { to { transform: translateY(20px); } }
+        @keyframes steamRise { 0% { transform: translateY(0) scale(1); opacity: 0.3; } 100% { transform: translateY(-40px) scale(1.5); opacity: 0; } }
+        @keyframes rustle { 0%, 100% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; transform: rotate(0deg); } 50% { border-radius: 70% 30% 30% 70% / 70% 70% 30% 30%; transform: rotate(10deg); } }
+        @keyframes waveMove { 0% { transform: translateX(-25px) translateY(0); } 100% { transform: translateX(25px) translateY(-8px); } }
+        @keyframes snowFall { to { transform: translateY(20px); } }
+        @keyframes flameDance { 0% { transform: translateX(-50%) scale(1) skewX(0deg); } 100% { transform: translateX(-50%) scale(1.1) skewX(5deg); } }
+        @keyframes pushIn { 0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.5; } 100% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; } }
+        @keyframes orbit { to { transform: rotate(360deg) translateX(30px) rotate(-360deg); margin: 0; } }
+        @keyframes craneRise { 0% { opacity: 0; } 50% { opacity: 0.3; } 100% { opacity: 0; } }
+        @keyframes whipPan { 0% { transform: translateX(0); } 20% { transform: translateX(-30%); } 40% { transform: translateX(-60%); } 60% { transform: translateX(-80%); } 80% { transform: translateX(-90%); } 100% { transform: translateX(-95%); } }
+        @keyframes easeMove { 0%, 100% { left: 15%; } 50% { left: 75%; } }
+        @keyframes fastMove { 0%, 100% { left: 0; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+        @keyframes loopMove { 0% { left: 15%; transform: translate(-50%, -50%) rotate(0deg); } 50% { left: 75%; transform: translate(-50%, -50%) rotate(180deg); } 100% { left: 15%; transform: translate(-50%, -50%) rotate(360deg); } }
+        @keyframes bounceMove { 0%, 100% { top: 30%; animation-timing-function: ease-out; } 50% { top: 70%; animation-timing-function: ease-in; } }
+        @keyframes zeroG { 0%, 100% { transform: translate(-50%, -50%) translateY(0); } 50% { transform: translate(-50%, -50%) translateY(-25px); } }
+        @keyframes ltr { 0%, 100% { left: 10%; } 50% { left: 80%; } }
+        @keyframes diagonal { 0% { left: 10%; top: 60%; transform: translate(-50%, -50%) scale(0.5); } 100% { left: 70%; top: 30%; transform: translate(-50%, -50%) scale(1); } }
+        @keyframes blurStreak { 0% { transform: translateY(-50%) translateX(-20px); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(-50%) translateX(20px); opacity: 0; } }
+        @keyframes vanishPulse { 0% { transform: translate(-50%, -50%) scale(0.8); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.3); opacity: 0; } }
+        @keyframes fallDown { 0% { top: 15%; opacity: 0; } 20% { opacity: 1; } 100% { top: 85%; opacity: 0; } }
+        @keyframes liftUp { 0% { top: 75%; opacity: 0; transform: translate(-50%, -50%) scale(0.8); } 20% { opacity: 1; } 100% { top: 20%; opacity: 0; transform: translate(-50%, -50%) scale(1.1); } }
+        @keyframes bgScroll { to { transform: translateX(-50%); } }
+        /* Prompt Designer Styles */
+        .element-card {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .element-card:hover {
+            background-color: #f9fafb;
+        }
+        .element-card.active {
+            border-color: #a78bfa;
+            background-color: #f5f3ff;
+            box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
+        }
+        .element-card.visual.active { border-color: #a78bfa; background-color: #f5f3ff; box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15); }
+        .element-card.motion.active { border-color: #93c5fd; background-color: #eff6ff; box-shadow: 0 0 0 3px rgba(147, 197, 253, 0.2); }
+        .choice-card {
+            transition: all 0.15s;
+            cursor: pointer;
+        }
+        .choice-card:hover {
+            transform: translateY(-1px);
+            border-color: #a78bfa;
+        }
+        .prompt-chip {
+            animation: chipPop 0.25s ease;
+        }
+        @keyframes chipPop {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        /* Chat Widget Styles */
+        .chat-widget {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 100;
+        }
+        .chat-panel {
+            position: fixed;
+            bottom: 100px;
+            right: 24px;
+            width: 380px;
+            max-width: calc(100vw - 48px);
+            height: 560px;
+            max-height: calc(100vh - 140px);
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            border: 1px solid #e8e6e1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            opacity: 0;
+            transform: translateY(20px) scale(0.95);
+            pointer-events: none;
+        }
+        .chat-panel.open {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            scroll-behavior: smooth;
+        }
+        .chat-message {
+            max-width: 85%;
+            margin-bottom: 12px;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            animation: messagePop 0.3s ease;
+        }
+        @keyframes messagePop {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .chat-message.user {
+            background: linear-gradient(135deg, #7c3aed, #2563eb);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+        .chat-message.bot {
+            background: #f3f4f6;
+            color: #1f2937;
+            margin-right: auto;
+            border-bottom-left-radius: 4px;
+        }
+        .chat-input-area {
+            padding: 16px 20px;
+            border-top: 1px solid #e8e6e1;
+            background: white;
+        }
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 12px 16px;
+        }
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #9ca3af;
+            border-radius: 50%;
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        .quick-chip {
+            transition: all 0.2s;
+        }
+        .quick-chip:hover {
+            background-color: #7c3aed;
+            color: white;
+            border-color: #7c3aed;
+        }
+        .result-card {
+            border: 1px solid #e8e6e1;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin: 6px 0;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .result-card:hover {
+            border-color: #7c3aed;
+            background: rgba(124, 58, 237, 0.02);
+        }
+        @media (max-width: 480px) {
+            .chat-panel {
+                right: 12px;
+                bottom: 90px;
+                width: calc(100vw - 24px);
+                height: calc(100vh - 110px);
+                max-height: none;
+                border-radius: 16px;
+            }
+            .chat-widget {
+                bottom: 16px;
+                right: 16px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 nav-blur border-b border-brand-border">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="font-display font-bold text-xl tracking-tight">
+                <span class="gradient-text">AdGenius</span>
+            </div>
+            <div class="hidden md:flex items-center space-x-6 text-sm font-medium text-brand-muted">
+                <a href="#workflow" class="hover:text-brand-text transition-colors">Workflow</a>
+                <a href="#categories" class="hover:text-brand-text transition-colors">Categories</a>
+                <a href="#prompt-elements" class="hover:text-brand-text transition-colors">Prompts elements</a>
+                <a href="#prompt-designer" class="flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-accent-purple to-accent-blue text-white rounded-full hover:opacity-90 transition-opacity shadow-md shadow-violet-200">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    Prompt Designer
+                </a>
+                <button onclick="copySiteLink()" class="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-brand-text rounded-full transition-colors" title="Copy link to share">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m5.204 9.322c1.263 1.264 1.263 3.313 0 4.576-1.264 1.264-3.313 1.264-4.576 0L8.49 15.69m8.982 1.69a3 3 0 110-2.684M15.69 8.49l-3.316 6.632"></path></svg>
+                    Share
+                </button>
+                <button onclick="toggleAccountModal()" class="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-brand-text rounded-full transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                    Account
+                </button>
+            </div>
+            <!-- Mobile share + account buttons -->
+            <div class="md:hidden flex items-center gap-2">
+                <button onclick="copySiteLink()" class="p-2 text-brand-muted hover:text-brand-text transition-colors" title="Copy link to share">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m5.204 9.322c1.263 1.264 1.263 3.313 0 4.576-1.264 1.264-3.313 1.264-4.576 0L8.49 15.69m8.982 1.69a3 3 0 110-2.684M15.69 8.49l-3.316 6.632"></path></svg>
+                </button>
+                <button onclick="toggleAccountModal()" class="p-2 text-brand-muted hover:text-brand-text transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 px-6">
+        <div class="max-w-5xl mx-auto text-center scroll-reveal">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-brand-border text-brand-muted text-sm mb-8 soft-shadow">
+                <span class="w-2 h-2 rounded-full bg-accent-purple animate-pulse"></span>
+                For Advertising Creatives & Strategists
+            </div>
+            <h1 class="font-display text-5xl md:text-7xl font-bold leading-tight mb-6 text-brand-text">
+                Bridging the gap between <br>
+                <span class="gradient-text">creative vision</span> and <span class="gradient-text">GenAI output</span>
+            </h1>
+            <p class="text-lg md:text-xl text-brand-muted max-w-3xl mx-auto mb-10 leading-relaxed">
+                A practical framework mapping the real-world challenges creative workers face when collaborating with generative AI tools — organized across Text-to-Image, Text-to-Video, Image-to-Video, and Image-to-Image workflows.
+            </p>
+            <a href="#categories" class="inline-flex items-center gap-2 px-8 py-4 bg-brand-text text-white font-semibold rounded-full hover:bg-gray-800 transition-colors soft-shadow">
+                Explore the Framework
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </a>
+        </div>
+    </section>
+
+    <!-- Category Overview Cards -->
+    <section id="categories" class="py-20 px-6 border-t border-brand-border">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="font-display text-3xl md:text-4xl font-bold mb-4 text-brand-text">The 4 Collaboration Categories</h2>
+                <p class="text-brand-muted max-w-2xl mx-auto">Each category represents a distinct generative AI workflow with its own unique friction points, quality gates, and creative bottlenecks.</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card 1 -->
+                <div class="category-card scroll-reveal bg-brand-card border border-brand-border rounded-2xl p-6 cursor-pointer soft-shadow" onclick="scrollToCategory('tti')">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-violet-100 to-blue-100 flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-accent-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <h3 class="font-display font-bold text-xl mb-2 text-brand-text">Text to Image</h3>
+                    <p class="text-brand-muted text-sm leading-relaxed">From prompt engineering to visual consistency — the foundational workflow for concept art, mood boards, and static campaign visuals.</p>
+                    <div class="mt-4 text-accent-purple text-sm font-medium flex items-center gap-1">
+                        13 Scenarios <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="category-card scroll-reveal bg-brand-card border border-brand-border rounded-2xl p-6 cursor-pointer soft-shadow" onclick="scrollToCategory('ttv')">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-100 to-cyan-100 flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-accent-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <h3 class="font-display font-bold text-xl mb-2 text-brand-text">Text to Video</h3>
+                    <p class="text-brand-muted text-sm leading-relaxed">The highest-friction workflow — where temporal consistency, motion quality, and narrative control collide.</p>
+                    <div class="mt-4 text-accent-blue text-sm font-medium flex items-center gap-1">
+                        11 Scenarios <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="category-card scroll-reveal bg-brand-card border border-brand-border rounded-2xl p-6 cursor-pointer soft-shadow" onclick="scrollToCategory('itv')">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-100 to-pink-100 flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-accent-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <h3 class="font-display font-bold text-xl mb-2 text-brand-text">Image to Video</h3>
+                    <p class="text-brand-muted text-sm leading-relaxed">Animating static assets into motion — critical for bringing key visuals, product shots, and campaign imagery to life.</p>
+                    <div class="mt-4 text-accent-cyan text-sm font-medium flex items-center gap-1">
+                        12 Scenarios <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="category-card scroll-reveal bg-brand-card border border-brand-border rounded-2xl p-6 cursor-pointer soft-shadow" onclick="scrollToCategory('iti')">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-100 to-violet-100 flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-accent-pink" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                    </div>
+                    <h3 class="font-display font-bold text-xl mb-2 text-brand-text">Image to Image</h3>
+                    <p class="text-brand-muted text-sm leading-relaxed">Transforming, extending, or restyling existing visuals — essential for iteration, adaptation, and brand alignment.</p>
+                    <div class="mt-4 text-accent-pink text-sm font-medium flex items-center gap-1">
+                        10 Scenarios <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Prompt Elements Section -->
+    <section id="prompt-elements" class="py-20 px-6 border-t border-brand-border">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-12 scroll-reveal">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-violet-50 border border-violet-100 text-accent-purple text-sm mb-6">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                    Prompt Engineering Guide
+                </div>
+                <h2 class="font-display text-3xl md:text-4xl font-bold mb-4 text-brand-text">Core Prompt Elements</h2>
+                <p class="text-brand-muted max-w-2xl mx-auto">Effective GenAI prompts contain at least two essential elements: <strong>Visual descriptions</strong> and <strong>Motion descriptions</strong>. Mastering both is key to getting predictable, usable outputs across any generative tool.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-8 mb-12">
+                <!-- Visual Descriptions -->
+                <div class="scroll-reveal">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-100 to-blue-100 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-accent-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        </div>
+                        <h3 class="font-display text-2xl font-bold text-brand-text">Visual Descriptions</h3>
+                    </div>
+                    <p class="text-brand-muted mb-6">Describes what we see, where, and how it looks.</p>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-brand-card border border-brand-border rounded-xl p-5 soft-shadow hover:border-violet-200 transition-colors">
+                            <div class="flex items-center gap-2 mb-3"><span class="px-2 py-0.5 bg-violet-100 text-accent-purple text-xs font-semibold rounded">01</span><h4 class="font-semibold text-brand-text">Subject Appearance</h4></div>
+                            <div class="bg-slate-50 rounded-lg p-3 mb-3 border-l-4 border-accent-purple"><p class="text-sm text-brand-muted italic">"young woman, curly auburn hair"</p></div>
+                            <p class="text-sm text-brand-muted"><strong class="text-brand-text">Result:</strong> The AI generates a consistent, identifiable subject rather than a generic figure.</p>
+                        </div>
+
+                        <div class="bg-brand-card border border-brand-border rounded-xl p-5 soft-shadow hover:border-violet-200 transition-colors">
+                            <div class="flex items-center gap-2 mb-3"><span class="px-2 py-0.5 bg-violet-100 text-accent-purple text-xs font-semibold rounded">02</span><h4 class="font-semibold text-brand-text">Environment</h4></div>
+                            <div class="bg-slate-50 rounded-lg p-3 mb-3 border-l-4 border-accent-purple"><p class="text-sm text-brand-muted italic">"Scandinavian café interior"</p></div>
+                            <p class="text-sm text-brand-muted"><strong class="text-brand-text">Result:</strong> Clear spatial context that anchors the subject and sets mood.</p>
+                        </div>
+
+                        <div class="bg-brand-card border border-brand-border rounded-xl p-5 soft-shadow hover:border-violet-200 transition-colors">
+                            <div class="flex items-center gap-2 mb-3"><span class="px-2 py-0.5 bg-violet-100 text-accent-purple text-xs font-semibold rounded">03</span><h4 class="font-semibold text-brand-text">Lighting</h4></div>
+                            <div class="bg-slate-50 rounded-lg p-3 mb-3 border-l-4 border-accent-purple"><p class="text-sm text-brand-muted italic">"golden-hour sunlight"</p></div>
+                            <p class="text-sm text-brand-muted"><strong class="text-brand-text">Result:</strong> Cinematic, realistic illumination with directional coherence across frames.</p>
+                        </div>
+
+                        <div class="bg-brand-card border border-brand-border rounded-xl p-5 soft-shadow hover:border-violet-200 transition-colors">
+                            <div class="flex items-center gap-2 mb-3"><span class="px-2 py-0.5 bg-violet-100 text-accent-purple text-xs font-semibold rounded">04</span><h4 class="font-semibold text-brand-text">Composition / Framing</h4></div>
+                            <div class="bg-slate-50 rounded-lg p-3 mb-3 border-l-4 border-accent-purple"><p class="text-sm text-brand-muted italic">"medium close-up, rule of thirds"</p></div>
+                            <p class="text-sm text-brand-muted"><strong class="text-brand-text">Result:</strong> Professional camera language that guides viewer attention.</p>
+                        </div>
+
+                        <div class="bg-brand-card border border-brand-border rounded-xl p-5 soft-shadow hover:border-violet-200 transition-colors">
+                            <div class="flex items-center gap-2 mb-3"><span class="px-2 py-0.5 bg-violet-100 text-accent-purple text-xs font-semibold rounded">05</span><h4 class="font-semibold text-brand-text">Style</h4></div>
+                            <div class="bg-slate-50 rounded-lg p-3 mb-3 border-l-4 border-accent-purple"><p class="text-sm text-brand-muted italic">"photorealistic, 1970s Kodak film"</p></div>
+                            <p class="text-sm text-brand-muted"><strong class="text-brand-text">Result:</strong> A cohesive aesthetic treatment that aligns with brand or creative vision.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Motion Descriptions -->
+                <div class="scroll-reveal">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-100 to-cyan-100 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-accent-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <h3 class="font-display text-2xl font-bold text-brand-text">Motion Descriptions</h3>
+                    </div>
+                    <p class="text-brand-muted mb-6">Describes how the scene moves and behaves.</p>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-brand-card border border-brand-border rounded-xl p-5 soft-shadow hover:border-blue-200 transition-colors">
+                            <div class="flex items-center gap-2 mb-3"><span class="px-2 py-0.5 bg-blue-100 text-accent-blue text-xs font-semibold rounded">01</span><h4 class="font-semibold text-brand-text">Subject Action</h4></div>
+                            <div class="bg-slate-50 rounded-lg p-3 mb-3 border-l-4 border-accent-blue"><p class="text-sm text-brand-muted italic">"slowly turns head, sips coffee"</p></div>
+                            <p class="text-sm text-brand-muted"><strong class="text-brand-text">Result:</strong> Natural, purposeful character animation instead of random twitching.</p>
+                        </div>
+
+                        <div class="bg-brand-card border border-brand-border rounded-xl p-5 soft-shadow hover:border-blue-200 transition-colors">
+                            <div class="flex items-center gap-2 mb-3"><span class="px-2 py-0.5 bg-blue-100 text-accent-blue text-xs font-semibold rounded">02</span><h4 class="font-semibold text-brand-text">Environmental Motion</h4></div>
+                            <div class="bg-slate-50 rounded-lg p-3 mb-3 border-l-4 border-accent-blue"><p class="text-sm text-brand-muted italic">"steam rises, rain streaks window"</p></div>
+                            <p class="text-sm text-brand-muted"><strong class="text-brand-text">Result:</strong> Atmospheric secondary motion that sells realism and depth.</p>
+                        </div>
+
+                        <div class="bg-brand-card border border-brand-border rounded-xl p-5 soft-shadow hover:border-blue-200 transition-colors">
+                            <div class="flex items-center gap-2 mb-3"><span class="px-2 py-0.5 bg-blue-100 text-accent-blue text-xs font-semibold rounded">03</span><h4 class="font-semibold text-brand-text">Camera Motion</h4></div>
+                            <div class="bg-slate-50 rounded-lg p-3 mb-3 border-l-4 border-accent-blue"><p class="text-sm text-brand-muted italic">"slow push-in, handheld micro-jitter"</p></div>
+                            <p class="text-sm text-brand-muted"><strong class="text-brand-text">Result:</strong> Deliberate cinematography that supports storytelling rather than distracting from it.</p>
+                        </div>
+
+                        <div class="bg-brand-card border border-brand-border rounded-xl p-5 soft-shadow hover:border-blue-200 transition-colors">
+                            <div class="flex items-center gap-2 mb-3"><span class="px-2 py-0.5 bg-blue-100 text-accent-blue text-xs font-semibold rounded">04</span><h4 class="font-semibold text-brand-text">Motion Style & Timing</h4></div>
+                            <div class="bg-slate-50 rounded-lg p-3 mb-3 border-l-4 border-accent-blue"><p class="text-sm text-brand-muted italic">"languid, ease-in ease-out"</p></div>
+                            <p class="text-sm text-brand-muted"><strong class="text-brand-text">Result:</strong> Organic motion curves that avoid the robotic, linear "AI movement" look.</p>
+                        </div>
+
+                        <div class="bg-brand-card border border-brand-border rounded-xl p-5 soft-shadow hover:border-blue-200 transition-colors">
+                            <div class="flex items-center gap-2 mb-3"><span class="px-2 py-0.5 bg-blue-100 text-accent-blue text-xs font-semibold rounded">05</span><h4 class="font-semibold text-brand-text">Direction & Speed</h4></div>
+                            <div class="bg-slate-50 rounded-lg p-3 mb-3 border-l-4 border-accent-blue"><p class="text-sm text-brand-muted italic">"left to right, walking pace"</p></div>
+                            <p class="text-sm text-brand-muted"><strong class="text-brand-text">Result:</strong> Controlled spatial dynamics with predictable motion vectors.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prompt Designer -->
+            <div id="prompt-designer" class="scroll-reveal bg-white border border-brand-border rounded-2xl p-6 md:p-8 soft-shadow">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="font-display text-xl font-bold text-brand-text flex items-center gap-2">
+                        <svg class="w-5 h-5 text-accent-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        Prompt Designer
+                    </h3>
+                    <button onclick="resetPrompt()" class="text-sm text-brand-muted hover:text-accent-purple transition-colors flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.051M20.88 18.001l-3.85-3.85a6 6 0 00-8.486 0L4.88 18.001M4 9h5M19.949 5H20v5"></path></svg>
+                        Reset
+                    </button>
+                </div>
+
+                <div class="grid lg:grid-cols-12 gap-6">
+                    <!-- Elements Panel -->
+                    <div class="lg:col-span-4">
+                        <p class="text-xs font-semibold text-brand-muted uppercase tracking-wider mb-3">1. Select an element</p>
+                        <div class="space-y-2 max-h-[420px] overflow-y-auto pr-1" id="elementList">
+                            <!-- Generated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Choices Panel -->
+                    <div class="lg:col-span-8">
+                        <p class="text-xs font-semibold text-brand-muted uppercase tracking-wider mb-3">2. Click a choice to add it</p>
+                        <div id="choicesPanel" class="bg-slate-50 rounded-xl border border-brand-border p-4 min-h-[340px]">
+                            <div class="h-full flex flex-col items-center justify-center text-center text-brand-muted py-12">
+                                <svg class="w-10 h-10 mb-3 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path></svg>
+                                <p class="text-sm">Select an element on the left to see prompt choices.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prompt Builder Bar -->
+                <div class="mt-6 pt-6 border-t border-brand-border">
+                    <div class="flex items-center justify-between mb-3">
+                        <p class="text-xs font-semibold text-brand-muted uppercase tracking-wider">3. Your prompt preview — edit freely</p>
+                        <div class="flex gap-2">
+                            <span id="visualBadge" class="px-2 py-0.5 bg-violet-100 text-accent-purple text-xs rounded-full opacity-40">Visual</span>
+                            <span id="motionBadge" class="px-2 py-0.5 bg-blue-100 text-accent-blue text-xs rounded-full opacity-40">Motion</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Selected chips -->
+                    <div class="flex items-start justify-between gap-3 mb-3">
+                        <div id="selectedChips" class="flex flex-wrap gap-2 min-h-[0px]"></div>
+                        <button id="clearChoicesBtn" onclick="clearPromptChoices()" class="hidden text-xs text-brand-muted hover:text-red-500 transition-colors flex-shrink-0 flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            Clear all
+                        </button>
+                    </div>
+                    
+                    <!-- Editable prompt preview -->
+                    <textarea id="promptBuilder" 
+                        class="w-full bg-white rounded-xl border border-brand-border p-4 text-sm text-brand-text leading-relaxed focus:outline-none focus:border-accent-purple focus:ring-2 focus:ring-violet-100 transition-all resize-y"
+                        rows="4"
+                        placeholder="Your prompt will appear here as you add choices... You can edit this text directly."></textarea>
+                    
+                    <div class="flex gap-3 mt-4">
+                        <button onclick="copyPrompt()" class="flex-1 px-5 py-2.5 bg-brand-text text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                            Copy Prompt
+                        </button>
+                        <button onclick="generateRandomPrompt()" class="px-5 py-2.5 border border-brand-border text-brand-text text-sm font-medium rounded-lg hover:bg-slate-50 transition-colors flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                            Randomize
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detailed Scenarios Section -->
+    <section id="scenarios" class="py-20 px-6">
+        <div class="max-w-6xl mx-auto space-y-24">
+            <!-- Text to Image -->
+            <div id="tti" class="scroll-reveal">
+                <div class="flex items-center gap-4 mb-8">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent-purple to-accent-blue flex items-center justify-center soft-shadow">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <div>
+                        <h2 class="font-display text-3xl font-bold text-brand-text">Text to Image</h2>
+                        <p class="text-brand-muted">Prompt-to-pixel challenges in static visual generation</p>
+                    </div>
+                </div>
+                <div class="bg-brand-card border border-brand-border rounded-2xl overflow-hidden soft-shadow">
+                    <div class="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-brand-border">
+                        <div class="p-0">
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-purple font-display font-bold">01</span><div><h4 class="font-semibold text-brand-text mb-1">Keeping Brand Characters Consistent</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-purple font-display font-bold">02</span><div><h4 class="font-semibold text-brand-text mb-1">Getting Product Details Right</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-purple font-display font-bold">03</span><div><h4 class="font-semibold text-brand-text mb-1">Making Text and Logos Legible</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-purple font-display font-bold">04</span><div><h4 class="font-semibold text-brand-text mb-1">Controlling Composition and Lighting</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-purple font-display font-bold">05</span><div><h4 class="font-semibold text-brand-text mb-1">Avoiding the Generic AI Look</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-purple font-display font-bold">06</span><div><h4 class="font-semibold text-brand-text mb-1">Handling Complex Multi-Element Scenes</h4></div></div></div>
+                            <div class="scenario-item p-5"><div class="flex gap-3"><span class="text-accent-purple font-display font-bold">07</span><div><h4 class="font-semibold text-brand-text mb-1">Ensuring Diverse, Unbiased Representation</h4></div></div></div>
+                        </div>
+                        <div class="p-0">
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-purple font-display font-bold">08</span><div><h4 class="font-semibold text-brand-text mb-1">Photorealistic vs. Stylized Styles</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-purple font-display font-bold">09</span><div><h4 class="font-semibold text-brand-text mb-1">Rendering Fine Details Accurately</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-purple font-display font-bold">10</span><div><h4 class="font-semibold text-brand-text mb-1">Creating On-Brand Variations</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-purple font-display font-bold">11</span><div><h4 class="font-semibold text-brand-text mb-1">Getting Repeatable Results</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-purple font-display font-bold">12</span><div><h4 class="font-semibold text-brand-text mb-1">Blending Text, Product, and Background</h4></div></div></div>
+                            <div class="scenario-item p-5"><div class="flex gap-3"><span class="text-accent-purple font-display font-bold">13</span><div><h4 class="font-semibold text-brand-text mb-1">Realistic Materials and Physics</h4></div></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Text to Video -->
+            <div id="ttv" class="scroll-reveal">
+                <div class="flex items-center gap-4 mb-8">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent-blue to-accent-cyan flex items-center justify-center soft-shadow">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <div>
+                        <h2 class="font-display text-3xl font-bold text-brand-text">Text to Video</h2>
+                        <p class="text-brand-muted">Narrative and motion control from pure language prompts</p>
+                    </div>
+                </div>
+                <div class="bg-brand-card border border-brand-border rounded-2xl overflow-hidden soft-shadow">
+                    <div class="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-brand-border">
+                        <div class="p-0">
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-blue font-display font-bold">01</span><div><h4 class="font-semibold text-brand-text mb-1">Character Consistency Across Video Shots</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-blue font-display font-bold">02</span><div><h4 class="font-semibold text-brand-text mb-1">Realistic Motion and Physics</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-blue font-display font-bold">03</span><div><h4 class="font-semibold text-brand-text mb-1">Controlling Camera Work and Pacing</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-blue font-display font-bold">04</span><div><h4 class="font-semibold text-brand-text mb-1">Maintaining Story Flow</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-blue font-display font-bold">05</span><div><h4 class="font-semibold text-brand-text mb-1">Text and Logo Overlays in Video</h4></div></div></div>
+                            <div class="scenario-item p-5"><div class="flex gap-3"><span class="text-accent-blue font-display font-bold">06</span><div><h4 class="font-semibold text-brand-text mb-1">Avoiding Uncanny Valley and Stiffness</h4></div></div></div>
+                        </div>
+                        <div class="p-0">
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-blue font-display font-bold">07</span><div><h4 class="font-semibold text-brand-text mb-1">Building Longer Video Sequences</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-blue font-display font-bold">08</span><div><h4 class="font-semibold text-brand-text mb-1">Complex Multi-Subject Interactions</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-blue font-display font-bold">09</span><div><h4 class="font-semibold text-brand-text mb-1">Consistent Style and Lighting in Video</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-blue font-display font-bold">10</span><div><h4 class="font-semibold text-brand-text mb-1">Diverse Representation in Motion</h4></div></div></div>
+                            <div class="scenario-item p-5"><div class="flex gap-3"><span class="text-accent-blue font-display font-bold">11</span><div><h4 class="font-semibold text-brand-text mb-1">Preventing Visual Bugs and Artifacts</h4></div></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Image to Video -->
+            <div id="itv" class="scroll-reveal">
+                <div class="flex items-center gap-4 mb-8">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent-cyan to-accent-pink flex items-center justify-center soft-shadow">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <div>
+                        <h2 class="font-display text-3xl font-bold text-brand-text">Image to Video</h2>
+                        <p class="text-brand-muted">Bringing static visuals into motion while preserving identity</p>
+                    </div>
+                </div>
+                <div class="bg-brand-card border border-brand-border rounded-2xl overflow-hidden soft-shadow">
+                    <div class="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-brand-border">
+                        <div class="p-0">
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-cyan font-display font-bold">01</span><div><h4 class="font-semibold text-brand-text mb-1">Preserving Subject Identity in Motion</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-cyan font-display font-bold">02</span><div><h4 class="font-semibold text-brand-text mb-1">Preventing Distortions and Melting</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-cyan font-display font-bold">03</span><div><h4 class="font-semibold text-brand-text mb-1">Controlling Motion Speed and Style</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-cyan font-display font-bold">04</span><div><h4 class="font-semibold text-brand-text mb-1">Keeping Backgrounds and Lighting Stable</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-cyan font-display font-bold">05</span><div><h4 class="font-semibold text-brand-text mb-1">Realistic Physics on Animated Subjects</h4></div></div></div>
+                            <div class="scenario-item p-5"><div class="flex gap-3"><span class="text-accent-cyan font-display font-bold">06</span><div><h4 class="font-semibold text-brand-text mb-1">Keeping Text and Logos Stable</h4></div></div></div>
+                        </div>
+                        <div class="p-0">
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-cyan font-display font-bold">07</span><div><h4 class="font-semibold text-brand-text mb-1">Smooth Camera Movements</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-cyan font-display font-bold">08</span><div><h4 class="font-semibold text-brand-text mb-1">Selective Motion Control</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-cyan font-display font-bold">09</span><div><h4 class="font-semibold text-brand-text mb-1">Avoiding Over-Animation</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-cyan font-display font-bold">10</span><div><h4 class="font-semibold text-brand-text mb-1">Preventing Quality Drop and Flickering</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-cyan font-display font-bold">11</span><div><h4 class="font-semibold text-brand-text mb-1">Creating Variations From a Reference</h4></div></div></div>
+                            <div class="scenario-item p-5"><div class="flex gap-3"><span class="text-accent-cyan font-display font-bold">12</span><div><h4 class="font-semibold text-brand-text mb-1">Cultural Nuance in Animated Humans</h4></div></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Image to Image -->
+            <div id="iti" class="scroll-reveal">
+                <div class="flex items-center gap-4 mb-8">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-accent-pink to-accent-purple flex items-center justify-center soft-shadow">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                    </div>
+                    <div>
+                        <h2 class="font-display text-3xl font-bold text-brand-text">Image to Image</h2>
+                        <p class="text-brand-muted">Transformation, adaptation, and iteration of existing visuals</p>
+                    </div>
+                </div>
+                <div class="bg-brand-card border border-brand-border rounded-2xl overflow-hidden soft-shadow">
+                    <div class="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-brand-border">
+                        <div class="p-0">
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-pink font-display font-bold">01</span><div><h4 class="font-semibold text-brand-text mb-1">Targeted Edits That Keep Key Elements</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-pink font-display font-bold">02</span><div><h4 class="font-semibold text-brand-text mb-1">Seamless Inpainting and Outpainting</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-pink font-display font-bold">03</span><div><h4 class="font-semibold text-brand-text mb-1">Maintaining Brand Colors and Style</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-pink font-display font-bold">04</span><div><h4 class="font-semibold text-brand-text mb-1">Generating Multiple Variants From One Image</h4></div></div></div>
+                            <div class="scenario-item p-5"><div class="flex gap-3"><span class="text-accent-pink font-display font-bold">05</span><div><h4 class="font-semibold text-brand-text mb-1">Avoiding Over-Processing and AI Creep</h4></div></div></div>
+                        </div>
+                        <div class="p-0">
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-pink font-display font-bold">06</span><div><h4 class="font-semibold text-brand-text mb-1">Controlling Exactly What Changes</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-pink font-display font-bold">07</span><div><h4 class="font-semibold text-brand-text mb-1">Fixing Photo Flaws Realistically</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-pink font-display font-bold">08</span><div><h4 class="font-semibold text-brand-text mb-1">Consistent Style Transfers</h4></div></div></div>
+                            <div class="scenario-item p-5 border-b border-brand-border"><div class="flex gap-3"><span class="text-accent-pink font-display font-bold">09</span><div><h4 class="font-semibold text-brand-text mb-1">Preventing Quality Loss When Upscaling</h4></div></div></div>
+                            <div class="scenario-item p-5"><div class="flex gap-3"><span class="text-accent-pink font-display font-bold">10</span><div><h4 class="font-semibold text-brand-text mb-1">Keeping Text Sharp After Edits</h4></div></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div></div>
+        </div>
+    </section>
+
+    <!-- About / CTA Section -->
+    <section id="workflow" class="py-20 px-6 border-t border-brand-border">
+        <div class="max-w-6xl mx-auto scroll-reveal">
+            <div class="text-center mb-12">
+                <h2 class="font-display text-3xl md:text-4xl font-bold mb-4 text-brand-text">Workflow Comparison</h2>
+                <p class="text-brand-muted text-lg leading-relaxed max-w-3xl mx-auto">
+                    Different types of advertisement need different workflows. Below is a side-by-side look at how the traditional linear process compares with a human-GenAI collaborative approach.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- Traditional -->
+                <div class="bg-brand-card border border-brand-border rounded-2xl p-6 md:p-8 soft-shadow">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-brand-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-brand-text">Traditional Workflow</h3>
+                    </div>
+                    <p class="text-sm text-brand-muted mb-6">A strictly linear process. Crews cannot move forward until the previous step is fully complete, leaving little room to revisit earlier decisions.</p>
+                    <div class="space-y-4">
+                        <div class="flex gap-3"><span class="text-accent-purple font-display font-bold">1</span><div><h4 class="font-semibold text-brand-text text-sm">Concept &amp; Ideation</h4><p class="text-brand-muted text-xs">Creative directors and copywriters brainstorm, usually alongside client communication.</p></div></div>
+                        <div class="flex gap-3"><span class="text-accent-purple font-display font-bold">2</span><div><h4 class="font-semibold text-brand-text text-sm">Scripting</h4><p class="text-brand-muted text-xs">Writers draft scripts by hand. Revisions require waiting for agency and client feedback.</p></div></div>
+                        <div class="flex gap-3"><span class="text-accent-purple font-display font-bold">3</span><div><h4 class="font-semibold text-brand-text text-sm">Storyboarding</h4><p class="text-brand-muted text-xs">Artists draw detailed static sketches to visualize each scene.</p></div></div>
+                        <div class="flex gap-3"><span class="text-accent-purple font-display font-bold">4</span><div><h4 class="font-semibold text-brand-text text-sm">Pre-Production</h4><p class="text-brand-muted text-xs">The most admin-heavy phase: casting, location scouting, insurance, equipment rental, and crew scheduling.</p></div></div>
+                        <div class="flex gap-3"><span class="text-accent-purple font-display font-bold">5</span><div><h4 class="font-semibold text-brand-text text-sm">Production</h4><p class="text-brand-muted text-xs">Physical shooting on set. Reshoots are expensive and usually avoided once the director approves footage.</p></div></div>
+                        <div class="flex gap-3"><span class="text-accent-purple font-display font-bold">6</span><div><h4 class="font-semibold text-brand-text text-sm">Post-Production</h4><p class="text-brand-muted text-xs">Editors cut and finalize the video.</p></div></div>
+                        <div class="flex gap-3"><span class="text-accent-purple font-display font-bold">7</span><div><h4 class="font-semibold text-brand-text text-sm">Finalization</h4><p class="text-brand-muted text-xs">Confirm with the client that the final product is ready for release.</p></div></div>
+                        <div class="flex gap-3"><span class="text-accent-purple font-display font-bold">8</span><div><h4 class="font-semibold text-brand-text text-sm">Distribution</h4><p class="text-brand-muted text-xs">Publish the advertisement across social and traditional media.</p></div></div>
+                    </div>
+                </div>
+
+                <!-- GenAI -->
+                <div class="bg-brand-card border border-brand-border rounded-2xl p-6 md:p-8 soft-shadow">
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-accent-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-brand-text">Human-GenAI Collaboration</h3>
+                    </div>
+                    <p class="text-sm text-brand-muted mb-6">A flexible, non-linear workflow. Teams can iterate on multiple steps simultaneously without waiting for previous phases to finish.</p>
+                    <div class="space-y-4">
+                        <div class="flex gap-3"><span class="text-accent-blue font-display font-bold">1</span><div><h4 class="font-semibold text-brand-text text-sm">Concept &amp; Ideation</h4><p class="text-brand-muted text-xs">Humans brainstorm alongside GenAI for rapid inspiration, while still communicating directly with clients.</p></div></div>
+                        <div class="flex gap-3"><span class="text-accent-blue font-display font-bold">2</span><div><h4 class="font-semibold text-brand-text text-sm">Scripting</h4><p class="text-brand-muted text-xs">LLMs generate draft scripts in seconds. Minor human edits refine tone and brand specifics.</p></div></div>
+                        <div class="flex gap-3"><span class="text-accent-blue font-display font-bold">3</span><div><h4 class="font-semibold text-brand-text text-sm">Storyboarding</h4><p class="text-brand-muted text-xs">Image generation models create highly detailed storyboards, giving the whole team a clear visual reference.</p></div></div>
+                        <div class="flex gap-3"><span class="text-accent-blue font-display font-bold">4</span><div><h4 class="font-semibold text-brand-text text-sm">Pre-Production</h4><p class="text-brand-muted text-xs">Greatly reduced or eliminated. No casting, locations, or crew scheduling when footage is generated by AI.</p></div></div>
+                        <div class="flex gap-3"><span class="text-accent-blue font-display font-bold">5</span><div><h4 class="font-semibold text-brand-text text-sm">Production</h4><p class="text-brand-muted text-xs">Footage is generated by GenAI tools from the script. Creative workers test prompts and iterate. If results keep missing the mark, the scene itself may be adjusted.</p></div></div>
+                        <div class="flex gap-3"><span class="text-accent-blue font-display font-bold">6</span><div><h4 class="font-semibold text-brand-text text-sm">Post-Production</h4><p class="text-brand-muted text-xs">Human editors remain essential to assemble footage, add transitions, and cover occasional GenAI quality inconsistencies.</p></div></div>
+                        <div class="flex gap-3"><span class="text-accent-blue font-display font-bold">7</span><div><h4 class="font-semibold text-brand-text text-sm">Finalization</h4><p class="text-brand-muted text-xs">If the client requests changes, new footage can be generated immediately without costly reshoots.</p></div></div>
+                        <div class="flex gap-3"><span class="text-accent-blue font-display font-bold">8</span><div><h4 class="font-semibold text-brand-text text-sm">Distribution</h4><p class="text-brand-muted text-xs">Publish the advertisement across social and traditional media — identical to the traditional workflow.</p></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12 bg-slate-50 border border-brand-border rounded-2xl p-6 md:p-8">
+                <h3 class="font-display text-xl font-bold text-brand-text mb-4">Key Takeaways</h3>
+                <p class="text-brand-muted leading-relaxed mb-4">
+                    Concept &amp; Ideation and Distribution remain deeply human tasks in both workflows — GenAI cannot replace client relationships or media strategy. However, GenAI dramatically accelerates brainstorming, scripting, and storyboarding, turning days of manual work into hours. Pre-production is where the biggest shift happens: removing casting, locations, and physical crews cuts both cost and timeline.
+                </p>
+                <p class="text-brand-muted leading-relaxed">
+                    The trade-off is in Production and Post-Production. While GenAI removes location constraints, it introduces prompt-engineering challenges and occasional quality instability. Human editors and creative directors remain the safety net that turns raw generated footage into polished, brand-safe campaigns.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-10 px-6 border-t border-brand-border">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="font-display font-bold text-lg">
+                <span class="gradient-text">AdGenius</span>
+            </div>
+            <p class="text-brand-muted text-sm">Built for advertising creatives navigating the generative AI landscape.</p>
+        </div>
+    </footer>
+
+    <!-- Account Modal -->
+    <div id="accountModal" class="fixed inset-0 z-[300] hidden">
+        <div class="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity" onclick="toggleAccountModal()"></div>
+        <div class="absolute top-20 right-6 w-80 bg-white rounded-2xl shadow-2xl border border-brand-border p-6 transform transition-all scale-95 opacity-0" id="accountPanel">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-display font-bold text-lg text-brand-text">Account</h3>
+                <button onclick="toggleAccountModal()" class="text-brand-muted hover:text-brand-text transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            
+            <div id="authTabs" class="flex border-b border-brand-border mb-4">
+                <button onclick="switchAuthTab('login')" id="tab-login" class="flex-1 pb-2 text-sm font-medium text-accent-purple border-b-2 border-accent-purple transition-colors">Log In</button>
+                <button onclick="switchAuthTab('signup')" id="tab-signup" class="flex-1 pb-2 text-sm font-medium text-brand-muted hover:text-brand-text transition-colors">Sign Up</button>
+            </div>
+            
+            <form id="loginForm" class="space-y-4" onsubmit="event.preventDefault(); handleAuth('login');">
+                <div>
+                    <label class="block text-xs font-medium text-brand-muted mb-1.5">Email</label>
+                    <input type="email" class="w-full px-3 py-2.5 bg-slate-50 border border-brand-border rounded-lg text-sm focus:outline-none focus:border-accent-purple transition-colors" placeholder="you@company.com" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-brand-muted mb-1.5">Password</label>
+                    <input type="password" class="w-full px-3 py-2.5 bg-slate-50 border border-brand-border rounded-lg text-sm focus:outline-none focus:border-accent-purple transition-colors" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-brand-text text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors">Log In</button>
+            </form>
+            
+            <form id="signupForm" class="space-y-4 hidden" onsubmit="event.preventDefault(); handleAuth('signup');">
+                <div>
+                    <label class="block text-xs font-medium text-brand-muted mb-1.5">Full Name</label>
+                    <input type="text" class="w-full px-3 py-2.5 bg-slate-50 border border-brand-border rounded-lg text-sm focus:outline-none focus:border-accent-purple transition-colors" placeholder="Your name" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-brand-muted mb-1.5">Email</label>
+                    <input type="email" class="w-full px-3 py-2.5 bg-slate-50 border border-brand-border rounded-lg text-sm focus:outline-none focus:border-accent-purple transition-colors" placeholder="you@company.com" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-brand-muted mb-1.5">Password</label>
+                    <input type="password" class="w-full px-3 py-2.5 bg-slate-50 border border-brand-border rounded-lg text-sm focus:outline-none focus:border-accent-purple transition-colors" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-brand-text text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors">Create Account</button>
+            </form>
+            
+            <div class="mt-4 pt-4 border-t border-brand-border">
+                <p class="text-xs text-brand-muted text-center">This is a demo. No backend connected yet.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview Window -->
+    <div id="previewWindow" class="preview-window">
+        <div class="preview-frame" id="previewFrame">
+            <span class="preview-badge" id="previewBadge">Visual</span>
+            <div class="p-subj" id="previewSubject"></div>
+        </div>
+    </div>
+
+    <!-- AI Chat Widget -->
+    <div class="chat-widget">
+        <button id="chatToggle" onclick="toggleChat()" class="w-14 h-14 rounded-full bg-gradient-to-r from-accent-purple to-accent-blue text-white shadow-lg hover:shadow-xl transition-all flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+        </button>
+    </div>
+
+    <div id="chatPanel" class="chat-panel">
+        <div class="px-5 py-4 border-b border-brand-border flex justify-between items-center bg-gradient-to-r from-violet-50 to-blue-50">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-r from-accent-purple to-accent-blue flex items-center justify-center text-white text-xs font-bold">AI</div>
+                <div>
+                    <h4 class="font-semibold text-brand-text text-sm">Scenario Assistant</h4>
+                    <p class="text-xs text-brand-muted">Ask me about any GenAI challenge</p>
+                </div>
+            </div>
+            <button onclick="toggleChat()" class="text-brand-muted hover:text-brand-text transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        
+        <div id="chatMessages" class="chat-messages bg-slate-50">
+            <!-- Welcome message -->
+            <div class="chat-message bot">
+                <p class="mb-3">Hi! I can help you find the right GenAI collaboration scenarios. Try asking about:</p>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="sendQuick('video brand guidelines')" class="quick-chip px-3 py-1.5 bg-white border border-brand-border rounded-full text-xs text-brand-muted">video brand guidelines</button>
+                    <button onclick="sendQuick('text issues')" class="quick-chip px-3 py-1.5 bg-white border border-brand-border rounded-full text-xs text-brand-muted">text issues</button>
+                    <button onclick="sendQuick('product placement')" class="quick-chip px-3 py-1.5 bg-white border border-brand-border rounded-full text-xs text-brand-muted">product placement</button>
+                    <button onclick="sendQuick('copyright')" class="quick-chip px-3 py-1.5 bg-white border border-brand-border rounded-full text-xs text-brand-muted">copyright</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-input-area">
+            <div class="flex gap-2">
+                <input type="text" id="chatInput" placeholder="Describe your challenge..." 
+                    class="flex-1 px-4 py-2.5 bg-slate-50 border border-brand-border rounded-full text-sm focus:outline-none focus:border-accent-purple focus:ring-2 focus:ring-violet-100 transition-all"
+                    onkeypress="if(event.key==='Enter') sendMessage()">
+                <button onclick="sendMessage()" class="w-10 h-10 rounded-full bg-accent-purple text-white flex items-center justify-center hover:bg-violet-700 transition-colors flex-shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        function scrollToCategory(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Scroll reveal animation
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.scroll-reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Prompt Designer Data
+        const promptElements = [
+            {
+                id: 'subject_appearance',
+                category: 'visual',
+                label: 'Subject Appearance',
+                icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>',
+                choices: [
+                    { text: "young woman, curly auburn hair", preview: "preview-person" },
+                    { text: "middle-aged businessman, navy suit", preview: "preview-person" },
+                    { text: "golden retriever, red bandana", preview: "preview-person" },
+                    { text: "matte-black wireless headphone", preview: "preview-product" },
+                    { text: "diverse group of three friends laughing", preview: "preview-person" },
+                    { text: "elderly man with silver beard", preview: "preview-person" },
+                    { text: "athletic runner in neon sportswear", preview: "preview-person" },
+                    { text: "sleek electric sedan, side profile", preview: "preview-product" }
+                ]
+            },
+            {
+                id: 'environment',
+                category: 'visual',
+                label: 'Environment',
+                icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>',
+                choices: [
+                    { text: "Scandinavian café interior", preview: "preview-cafe" },
+                    { text: "sun-drenched coastal cliff", preview: "preview-cafe" },
+                    { text: "neon-lit Tokyo alley", preview: "preview-neon" },
+                    { text: "cozy Christmas living room", preview: "preview-cafe" },
+                    { text: "white infinity cyc studio", preview: "preview-softbox" },
+                    { text: "misty mountain forest", preview: "preview-cafe" },
+                    { text: "modern glass office building", preview: "preview-cafe" },
+                    { text: "bustling outdoor food market", preview: "preview-cafe" }
+                ]
+            },
+            {
+                id: 'lighting',
+                category: 'visual',
+                label: 'Lighting',
+                icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>',
+                choices: [
+                    { text: "golden-hour sunlight", preview: "preview-golden-hour" },
+                    { text: "dramatic Rembrandt lighting", preview: "preview-rembrandt" },
+                    { text: "bright softbox studio light", preview: "preview-softbox" },
+                    { text: "cool blue moonlight", preview: "preview-moonlight" },
+                    { text: "warm candlelight glow", preview: "preview-candlelight" },
+                    { text: "harsh midday sun", preview: "preview-softbox" },
+                    { text: "foggy diffused overcast light", preview: "preview-moonlight" },
+                    { text: "vibrant colored gel lighting", preview: "preview-neon" }
+                ]
+            },
+            {
+                id: 'composition',
+                category: 'visual',
+                label: 'Composition / Framing',
+                icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>',
+                choices: [
+                    { text: "medium close-up, rule of thirds", preview: "preview-mcu" },
+                    { text: "wide establishing shot", preview: "preview-wide" },
+                    { text: "low angle, looking up", preview: "preview-wide" },
+                    { text: "overhead flat-lay", preview: "preview-mcu" },
+                    { text: "extreme macro close-up", preview: "preview-push-in" },
+                    { text: "symmetrical centered framing", preview: "preview-mcu" },
+                    { text: "Dutch angle, dynamic tilt", preview: "preview-wide" },
+                    { text: "silhouette against bright background", preview: "preview-rembrandt" }
+                ]
+            },
+            {
+                id: 'style',
+                category: 'visual',
+                label: 'Style',
+                icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path></svg>',
+                choices: [
+                    { text: "photorealistic, 1970s Kodak film", preview: "preview-kodak" },
+                    { text: "hyper-polished commercial look", preview: "preview-commercial" },
+                    { text: "dreamy fine-art pastels", preview: "preview-pastel" },
+                    { text: "bold street photography", preview: "preview-street" },
+                    { text: "minimalist 3D render", preview: "preview-commercial" },
+                    { text: "vintage sepia tone", preview: "preview-kodak" },
+                    { text: "high-fashion editorial", preview: "preview-commercial" },
+                    { text: "anime-inspired illustration", preview: "preview-pastel" }
+                ]
+            },
+            {
+                id: 'subject_action',
+                category: 'motion',
+                label: 'Subject Action',
+                icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>',
+                choices: [
+                    { text: "slowly turns head, sips coffee", preview: "preview-head-turn" },
+                    { text: "walks confidently toward camera", preview: "preview-walk-forward" },
+                    { text: "spins in circle, tilts head", preview: "preview-spin" },
+                    { text: "rotates 360 degrees smoothly", preview: "preview-spin" },
+                    { text: "graceful pirouette, arms overhead", preview: "preview-spin" },
+                    { text: "waves hand gently, friendly smile", preview: "preview-head-turn" },
+                    { text: "jumps in excitement, hair flying", preview: "preview-bounce" },
+                    { text: "types on laptop, focused gaze", preview: "preview-head-turn" }
+                ]
+            },
+            {
+                id: 'environmental_motion',
+                category: 'motion',
+                label: 'Environmental Motion',
+                icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg>',
+                choices: [
+                    { text: "steam rises, rain streaks window", preview: "preview-steam-rain" },
+                    { text: "leaves rustle, grass ripples", preview: "preview-rustle" },
+                    { text: "neon signs flicker, steam puffs", preview: "preview-flicker-steam" },
+                    { text: "snow falls steadily, flames dance", preview: "preview-snow-flame" },
+                    { text: "gentle ocean waves rolling", preview: "preview-waves" },
+                    { text: "dust particles float in sunbeam", preview: "preview-golden-hour" },
+                    { text: "curtains sway in soft breeze", preview: "preview-rustle" },
+                    { text: "coffee ripples from vibration", preview: "preview-waves" }
+                ]
+            },
+            {
+                id: 'camera_motion',
+                category: 'motion',
+                label: 'Camera Motion',
+                icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>',
+                choices: [
+                    { text: "slow push-in, handheld micro-jitter", preview: "preview-push-in" },
+                    { text: "smooth 180-degree orbit", preview: "preview-orbit" },
+                    { text: "dramatic crane shot rising", preview: "preview-crane" },
+                    { text: "quick whip pan, settle smooth", preview: "preview-whip-pan" },
+                    { text: "slow dolly backward", preview: "preview-push-in" },
+                    { text: "steady tracking shot alongside", preview: "preview-bg-move" },
+                    { text: "gradual zoom out revealing scene", preview: "preview-push-in" },
+                    { text: "aerial top-down descending", preview: "preview-crane" }
+                ]
+            },
+            {
+                id: 'motion_style',
+                category: 'motion',
+                label: 'Motion Style & Timing',
+                icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>',
+                choices: [
+                    { text: "languid, ease-in ease-out", preview: "preview-ease" },
+                    { text: "fast-paced, high-impact", preview: "preview-fast" },
+                    { text: "hypnotic seamless loop", preview: "preview-loop" },
+                    { text: "slow and majestic", preview: "preview-ease" },
+                    { text: "playful bouncy overshoot", preview: "preview-bounce" },
+                    { text: "sharp snappy cuts", preview: "preview-fast" },
+                    { text: "floating zero-gravity drift", preview: "preview-zero-g" },
+                    { text: "staccato rhythmic pulses", preview: "preview-fast" }
+                ]
+            },
+            {
+                id: 'direction_speed',
+                category: 'motion',
+                label: 'Direction & Speed',
+                icon: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>',
+                choices: [
+                    { text: "left to right, walking pace", preview: "preview-ltr" },
+                    { text: "diagonal toward camera, speeding up", preview: "preview-diagonal" },
+                    { text: "converging to vanishing point", preview: "preview-vanishing" },
+                    { text: "downward floating, very slow", preview: "preview-fall" },
+                    { text: "rapid horizontal blur background", preview: "preview-motion-blur" },
+                    { text: "spiraling inward tightening", preview: "preview-vanishing" },
+                    { text: "upward lift, accelerating", preview: "preview-lift" },
+                    { text: "static subject, background moves", preview: "preview-bg-move" }
+                ]
+            }
+        ];
+
+        let selectedElementId = null;
+        let promptSelections = [];
+
+        function initPromptDesigner() {
+            renderElements();
+            updatePromptBuilder();
+        }
+
+        function renderElements() {
+            const container = document.getElementById('elementList');
+            container.innerHTML = promptElements.map(el => `
+                <div class="element-card ${el.category} border border-brand-border rounded-lg p-3 flex items-center gap-3 bg-white" 
+                     data-id="${el.id}" onclick="selectElement('${el.id}')">
+                    <div class="w-8 h-8 rounded-lg ${el.category === 'visual' ? 'bg-violet-100 text-accent-purple' : 'bg-blue-100 text-accent-blue'} flex items-center justify-center flex-shrink-0">
+                        ${el.icon}
+                    </div>
+                    <div>
+                        <div class="font-medium text-sm text-brand-text">${el.label}</div>
+                        <div class="text-xs text-brand-muted capitalize">${el.category} element</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectElement(id) {
+            selectedElementId = id;
+            document.querySelectorAll('.element-card').forEach(c => c.classList.remove('active'));
+            document.querySelector(`.element-card[data-id="${id}"]`).classList.add('active');
+            
+            const el = promptElements.find(e => e.id === id);
+            const panel = document.getElementById('choicesPanel');
+            panel.innerHTML = `
+                <div class="mb-3">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="w-6 h-6 rounded ${el.category === 'visual' ? 'bg-violet-100 text-accent-purple' : 'bg-blue-100 text-accent-blue'} flex items-center justify-center">${el.icon}</span>
+                        <h4 class="font-semibold text-brand-text">${el.label}</h4>
+                        <span class="ml-auto text-xs text-brand-muted">${el.choices.length} presets</span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3" id="choicesGrid">
+                    ${el.choices.map((choice, idx) => `
+                        <div class="choice-card bg-white border border-brand-border rounded-lg p-2.5 text-xs text-brand-muted hover:text-brand-text text-center leading-snug relative" 
+                             data-preview="${choice.preview}" data-text="${choice.text.replace(/"/g, '&quot;')}" data-cat="${el.category}"
+                             onclick="addChoice('${id}', ${idx})">
+                            ${choice.text}
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="pt-2 border-t border-brand-border">
+                    <div class="flex gap-2">
+                        <input type="text" id="customChoice-${id}" placeholder="Add your own..." 
+                            class="flex-1 px-3 py-2 bg-white border border-brand-border rounded-lg text-xs focus:outline-none focus:border-accent-purple transition-colors"
+                            onkeypress="if(event.key==='Enter') addCustomChoice('${id}')">
+                        <button onclick="addCustomChoice('${id}')" class="px-3 py-2 bg-brand-text text-white text-xs font-medium rounded-lg hover:bg-gray-800 transition-colors">Add</button>
+                    </div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                document.querySelectorAll('#choicesGrid .choice-card').forEach(card => {
+                    card.addEventListener('mouseenter', (e) => showPreview(e, card.dataset.preview, card.dataset.text, card.dataset.cat));
+                    card.addEventListener('mouseleave', hidePreview);
+                    card.addEventListener('mousemove', movePreview);
+                });
+            }, 10);
+        }
+
+        function addChoice(elementId, choiceIndex) {
+            const el = promptElements.find(e => e.id === elementId);
+            const choice = el.choices[choiceIndex];
+            
+            promptSelections = promptSelections.filter(s => s.elementId !== elementId);
+            promptSelections.push({ elementId, category: el.category, label: el.label, text: choice.text });
+            
+            updatePromptBuilder();
+        }
+
+        function addCustomChoice(elementId) {
+            const input = document.getElementById(`customChoice-${elementId}`);
+            const text = input.value.trim();
+            if (!text) return;
+            
+            const el = promptElements.find(e => e.id === elementId);
+            promptSelections = promptSelections.filter(s => s.elementId !== elementId);
+            promptSelections.push({ elementId, category: el.category, label: el.label, text: text, isCustom: true });
+            
+            input.value = '';
+            updatePromptBuilder();
+            
+            // Keep focus on input for rapid adding
+            setTimeout(() => input.focus(), 10);
+        }
+
+        function removeChoice(elementId) {
+            promptSelections = promptSelections.filter(s => s.elementId !== elementId);
+            updatePromptBuilder();
+        }
+
+        function updatePromptBuilder() {
+            const chipsContainer = document.getElementById('selectedChips');
+            const clearBtn = document.getElementById('clearChoicesBtn');
+            const textarea = document.getElementById('promptBuilder');
+            const visualCount = promptSelections.filter(s => s.category === 'visual').length;
+            const motionCount = promptSelections.filter(s => s.category === 'motion').length;
+            
+            document.getElementById('visualBadge').style.opacity = visualCount > 0 ? '1' : '0.4';
+            document.getElementById('motionBadge').style.opacity = motionCount > 0 ? '1' : '0.4';
+            clearBtn.classList.toggle('hidden', promptSelections.length === 0);
+            
+            if (promptSelections.length === 0) {
+                chipsContainer.innerHTML = '';
+                textarea.value = '';
+                return;
+            }
+            
+            chipsContainer.innerHTML = promptSelections.map(s => `
+                <div class="prompt-chip ${s.category === 'visual' ? 'bg-violet-50 border-violet-200 text-accent-purple' : 'bg-blue-50 border-blue-200 text-accent-blue'} border rounded-lg px-2.5 py-1 text-xs flex items-center gap-1.5 group">
+                    <span class="font-semibold opacity-70 flex-shrink-0">${s.label}</span>
+                    ${s.isCustom ? '<span class="text-[10px] opacity-50">custom</span>' : ''}
+                    <button onclick="removeChoice('${s.elementId}')" class="opacity-50 hover:opacity-100 flex-shrink-0">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            `).join('');
+            
+            // Only update textarea if user hasn't manually edited it away from the auto-generated version
+            const autoPrompt = promptSelections.map(s => s.text).join(', ') + '.';
+            // If current value is empty or matches a previous auto version, update it
+            // We always update for simplicity since chips show the selections
+            textarea.value = autoPrompt;
+        }
+
+        function clearPromptChoices() {
+            promptSelections = [];
+            document.getElementById('selectedChips').innerHTML = '';
+            document.getElementById('promptBuilder').value = '';
+            updatePromptBuilder();
+        }
+
+        function resetPrompt() {
+            promptSelections = [];
+            selectedElementId = null;
+            document.querySelectorAll('.element-card').forEach(c => c.classList.remove('active'));
+            document.getElementById('choicesPanel').innerHTML = `
+                <div class="h-full flex flex-col items-center justify-center text-center text-brand-muted py-12">
+                    <svg class="w-10 h-10 mb-3 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path></svg>
+                    <p class="text-sm">Select an element on the left to see prompt choices.</p>
+                </div>
+            `;
+            document.getElementById('selectedChips').innerHTML = '';
+            document.getElementById('promptBuilder').value = '';
+            updatePromptBuilder();
+        }
+
+        function copyPrompt() {
+            const textarea = document.getElementById('promptBuilder');
+            const text = textarea.value.trim();
+            if (!text) return;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.querySelector('button[onclick="copyPrompt()"]');
+                const original = btn.innerHTML;
+                btn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Copied!';
+                setTimeout(() => btn.innerHTML = original, 2000);
+            });
+        }
+
+        function generateRandomPrompt() {
+            promptSelections = promptElements.map(el => {
+                const choice = el.choices[Math.floor(Math.random() * el.choices.length)];
+                return {
+                    elementId: el.id,
+                    category: el.category,
+                    label: el.label,
+                    text: choice.text
+                };
+            });
+            updatePromptBuilder();
+        }
+
+        function showPreview(e, previewClass, text, category) {
+            const win = document.getElementById('previewWindow');
+            const frame = document.getElementById('previewFrame');
+            const badge = document.getElementById('previewBadge');
+            const label = document.getElementById('previewLabel');
+            
+            frame.className = 'preview-frame ' + previewClass;
+            badge.textContent = category;
+            badge.className = 'preview-badge ' + category;
+            label.textContent = text;
+            
+            movePreview(e);
+            win.classList.add('visible');
+        }
+        
+        function hidePreview() {
+            document.getElementById('previewWindow').classList.remove('visible');
+        }
+        
+        function movePreview(e) {
+            const win = document.getElementById('previewWindow');
+            const rect = win.getBoundingClientRect();
+            let x = e.clientX + 16;
+            let y = e.clientY + 16;
+            if (x + rect.width > window.innerWidth) x = e.clientX - rect.width - 16;
+            if (y + rect.height > window.innerHeight) y = e.clientY - rect.height - 16;
+            win.style.left = x + 'px';
+            win.style.top = y + 'px';
+        }
+
+        function copySiteLink() {
+            const url = window.location.href;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(showCopyToast).catch(() => showCopyToast());
+            } else {
+                showCopyToast();
+            }
+        }
+        function showCopyToast() {
+            const toast = document.getElementById('copyToast');
+            toast.classList.remove('translate-y-4', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-4', 'opacity-0');
+            }, 2000);
+        }
+
+        function toggleAccountModal() {
+            const modal = document.getElementById('accountModal');
+            const panel = document.getElementById('accountPanel');
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    panel.classList.remove('scale-95', 'opacity-0');
+                    panel.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            } else {
+                panel.classList.remove('scale-100', 'opacity-100');
+                panel.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => modal.classList.add('hidden'), 200);
+            }
+        }
+
+        function switchAuthTab(tab) {
+            document.getElementById('loginForm').classList.toggle('hidden', tab !== 'login');
+            document.getElementById('signupForm').classList.toggle('hidden', tab !== 'signup');
+            document.getElementById('tab-login').className = tab === 'login' 
+                ? 'flex-1 pb-2 text-sm font-medium text-accent-purple border-b-2 border-accent-purple transition-colors'
+                : 'flex-1 pb-2 text-sm font-medium text-brand-muted hover:text-brand-text transition-colors';
+            document.getElementById('tab-signup').className = tab === 'signup'
+                ? 'flex-1 pb-2 text-sm font-medium text-accent-purple border-b-2 border-accent-purple transition-colors'
+                : 'flex-1 pb-2 text-sm font-medium text-brand-muted hover:text-brand-text transition-colors';
+        }
+
+        function handleAuth(type) {
+            const btn = document.querySelector(`#${type}Form button[type="submit"]`);
+            const originalText = btn.textContent;
+            btn.textContent = type === 'login' ? 'Welcome back!' : 'Account created!';
+            btn.classList.add('bg-green-600');
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.classList.remove('bg-green-600');
+                toggleAccountModal();
+            }, 1200);
+        }
+
+        // Initialize prompt designer on load
+        initPromptDesigner();
+
+        // Chat functionality
+        const scenarios = [
+            { id: 'tti', cat: 'Text to Image', title: 'Keeping Brand Characters Consistent', desc: 'Use seed locking + detailed character reference descriptions (age, features, clothing) repeated across generations. Upload 1-10 reference images for multi-reference consistency in models like FLUX.2. Combine with templates for style/keywords in fixed order. This maintains identity for campaigns.', keywords: '', solution: 'Use seed locking + detailed character reference descriptions (age, features, clothing) repeated across generations. Upload 1-10 reference images for multi-reference consistency in models like FLUX.2. Combine with templates for style/keywords in fixed order. This maintains identity for campaigns.', solutionItems: [{ source: 'LetsEnhance', items: ['Use seed locking + detailed character reference descriptions (age, features, clothing) repeated across generations.', 'Combine with templates for style/keywords in fixed order.', 'This maintains identity for campaigns.'] }, { source: 'NeoLemon', items: ['Upload 1-10 reference images for multi-reference consistency in models like FLUX.2.'] }], sources: ["https://letsenhance.io/blog/article/ai-text-prompt-guide/", "https://www.cliprise.app/learn/guides/best-practices/ai-prompt-engineering-complete-guide-2026", "https://yenra.com/ai/text-to-image/", "https://www.neolemon.com/blog/best-ai-image-generator/"] },
+            { id: 'tti', cat: 'Text to Image', title: 'Getting Product Details Right', desc: 'Explicitly describe materials, surfaces, lighting, and camera specs in prompts (e.g., "matte-black skincare bottle, subsurface scattering on label, soft diffused daylight"). Use product physics-aware models or reference photos. Negative prompts exclude distortions.', keywords: '', solution: 'Explicitly describe materials, surfaces, lighting, and camera specs in prompts (e.g., "matte-black skincare bottle, subsurface scattering on label, soft diffused daylight"). Use product physics-aware models or reference photos. Negative prompts exclude distortions.', solutionItems: [{ source: 'Clipprize (Medium)', items: ['Explicitly describe materials, surfaces, lighting, and camera specs in prompts (e.g., "matte-black skincare bottle, subsurface scattering on label, soft diffused daylight")', 'Negative prompts exclude distortions.'] }, { source: 'Yenra', items: ['Use product physics-aware models or reference photos.'] }], sources: ["https://www.neolemon.com/blog/best-ai-image-generator/", "https://medium.com/@cliprise/text-to-image-ai-in-2026-how-prompt-structure-determines-your-output-across-every-major-model-a431cf38dc2e", "https://yenra.com/ai/text-to-image/"] },
+            { id: 'tti', cat: 'Text to Image', title: 'Making Text and Logos Legible', desc: 'Switch to text-strong models (Ideogram best; avoid pure artistic ones like early Midjourney). Phrase as "write [exact text] in [font/style], bold sans-serif, high contrast, legible typography." Add negative prompts: "distorted letters, illegible text, kerning errors." Post-edit in tools if needed.', keywords: '', solution: 'Switch to text-strong models (Ideogram best; avoid pure artistic ones like early Midjourney). Phrase as "write [exact text] in [font/style], bold sans-serif, high contrast, legible typography." Add negative prompts: "distorted letters, illegible text, kerning errors." Post-edit in tools if needed.', solutionItems: [{ source: 'Clipprize (Medium)', items: ['Switch to text-strong models (Ideogram best; avoid pure artistic ones like early Midjourney)'] }, { source: 'MindStudio', items: ['Phrase as "write [exact text] in [font/style], bold sans-serif, high contrast, legible typography." Add negative prompts: "distorted letters, illegible text, kerning errors." Post-edit in tools if needed.'] }], sources: ["https://www.mindstudio.ai/blog/what-is-ideogram-v2/", "https://www.neolemon.com/blog/best-ai-image-generator/", "https://medium.com/@cliprise/text-to-image-ai-in-2026-how-prompt-structure-determines-your-output-across-every-major-model-a431cf38dc2e"] },
+            { id: 'tti', cat: 'Text to Image', title: 'Controlling Composition and Lighting', desc: 'Structure prompts with camera/lens details (e.g., "shot on 50mm lens, shallow depth of field, soft natural lighting from left"). Use ControlNet-style conditioning or reference images for composition. Iterative refinement via prompt weighting (::2 for emphasis).', keywords: '', solution: 'Structure prompts with camera/lens details (e.g., "shot on 50mm lens, shallow depth of field, soft natural lighting from left"). Use ControlNet-style conditioning or reference images for composition. Iterative refinement via prompt weighting (::2 for emphasis).', solutionItems: [{ source: 'LetsEnhance', items: ['Structure prompts with camera/lens details (e.g., "shot on 50mm lens, shallow depth of field, soft natural lighting from left")', 'Use ControlNet-style conditioning or reference images for composition.', 'Iterative refinement via prompt weighting (::2 for emphasis).'] }], sources: ["https://letsenhance.io/blog/article/ai-text-prompt-guide/", "https://www.cliprise.app/learn/guides/best-practices/ai-prompt-engineering-complete-guide-2026"] },
+            { id: 'tti', cat: 'Text to Image', title: 'Avoiding the Generic AI Look', desc: 'Add style references, mood boards, and negative prompts ("generic stock photo, AI sheen, overly polished, low originality"). Train custom models on brand assets (10-15 images) for consistency.', keywords: '', solution: 'Add style references, mood boards, and negative prompts ("generic stock photo, AI sheen, overly polished, low originality"). Train custom models on brand assets (10-15 images) for consistency.', solutionItems: [{ source: 'Digiday', items: ['Add style references, mood boards, and negative prompts ("generic stock photo, AI sheen, overly polished, low originality")'] }, { source: 'Yenra', items: ['Train custom models on brand assets (10-15 images) for consistency.'] }], sources: ["https://digiday.com/marketing/marketers-warm-to-ai-but-creative-challenges-and-legal-risks-still-loom/", "https://adage.com/trends-predictions/business-forecast/aa-creativity-predictions-2026/", "https://yenra.com/ai/text-to-image/"] },
+            { id: 'tti', cat: 'Text to Image', title: 'Handling Complex Multi-Element Scenes', desc: 'Break into layered prompts; use negative prompts for "extra limbs, deformities, unnatural poses." Reference images + seed locking help. Models like FLUX.2 excel at coherent compositions.', keywords: '', solution: 'Break into layered prompts; use negative prompts for "extra limbs, deformities, unnatural poses." Reference images + seed locking help. Models like FLUX.2 excel at coherent compositions.', solutionItems: [{ source: 'Clipprize (Medium)', items: ['Break into layered prompts; use negative prompts for "extra limbs, deformities, unnatural poses." Reference images + seed locking help.'] }, { source: 'Yenra', items: ['Models like FLUX.2 excel at coherent compositions.'] }], sources: ["https://medium.com/@cliprise/text-to-image-ai-in-2026-how-prompt-structure-determines-your-output-across-every-major-model-a431cf38dc2e", "https://www.neolemon.com/blog/best-ai-image-generator/", "https://yenra.com/ai/text-to-image/"] },
+            { id: 'tti', cat: 'Text to Image', title: 'Ensuring Diverse, Unbiased Representation', desc: 'Explicit "diversity boosters" and negative prompt libraries (e.g., exclude stereotypes; include "inclusive, representative groups"). Prompt engineering for diversity courses/tools recommended.', keywords: '', solution: 'Explicit "diversity boosters" and negative prompt libraries (e.g., exclude stereotypes; include "inclusive, representative groups"). Prompt engineering for diversity courses/tools recommended.', solutionItems: [{ source: 'MDPI', items: ['Explicit "diversity boosters" and negative prompt libraries (e.g., exclude stereotypes; include "inclusive, representative groups")'] }, { source: 'Clipprize', items: ['Prompt engineering for diversity courses/tools recommended.'] }], sources: ["https://www.mdpi.com/2076-3387/15/10/395", "https://www.cliprise.app/learn/guides/best-practices/ai-prompt-engineering-complete-guide-2026"] },
+            { id: 'tti', cat: 'Text to Image', title: 'Photorealistic vs. Stylized Styles', desc: 'Define style early in prompt sequence (style → media → scene). Use presets/templates and reference images for switching while locking core elements.', keywords: '', solution: 'Define style early in prompt sequence (style → media → scene). Use presets/templates and reference images for switching while locking core elements.', solutionItems: [{ source: 'LetsEnhance', items: ['Define style early in prompt sequence (style → media → scene)', 'Use presets/templates and reference images for switching while locking core elements.'] }], sources: ["https://letsenhance.io/blog/article/ai-text-prompt-guide/", "https://yenra.com/ai/text-to-image/", "https://www.neolemon.com/blog/best-ai-image-generator/"] },
+            { id: 'tti', cat: 'Text to Image', title: 'Rendering Fine Details Accurately', desc: 'Detailed material/surface + lighting descriptions (e.g., "natural shadows, crisp reflections, fabric folds"). High-resolution settings and iterative prompting.', keywords: '', solution: 'Detailed material/surface + lighting descriptions (e.g., "natural shadows, crisp reflections, fabric folds"). High-resolution settings and iterative prompting.', solutionItems: [{ source: 'Yenra', items: ['Detailed material/surface + lighting descriptions (e.g., "natural shadows, crisp reflections, fabric folds")'] }, { source: 'Clipprize (Medium)', items: ['High-resolution settings and iterative prompting.'] }], sources: ["https://yenra.com/ai/text-to-image/", "https://www.neolemon.com/blog/best-ai-image-generator/", "https://medium.com/@cliprise/text-to-image-ai-in-2026-how-prompt-structure-determines-your-output-across-every-major-model-a431cf38dc2e"] },
+            { id: 'tti', cat: 'Text to Image', title: 'Creating On-Brand Variations', desc: 'Generate variants from locked seeds/references; track visual language in conversational tools. A/B test at scale.', keywords: '', solution: 'Generate variants from locked seeds/references; track visual language in conversational tools. A/B test at scale.', solutionItems: [{ source: 'StackAdapt', items: ['Generate variants from locked seeds/references; track visual language in conversational tools.', 'A/B test at scale.'] }], sources: ["https://www.stackadapt.com/resources/blog/ai-advertising", "https://www.hubspot.com/state-of-marketing", "https://adage.com/trends-predictions/business-forecast/aa-creativity-predictions-2026/"] },
+            { id: 'tti', cat: 'Text to Image', title: 'Getting Repeatable Results', desc: 'Lock seeds, use fixed prompt templates/ordering, and reference images for reproducibility.', keywords: '', solution: 'Lock seeds, use fixed prompt templates/ordering, and reference images for reproducibility.', solutionItems: [{ source: 'LetsEnhance', items: ['Lock seeds, use fixed prompt templates/ordering, and reference images for reproducibility.'] }], sources: ["https://letsenhance.io/blog/article/ai-text-prompt-guide/", "https://yenra.com/ai/text-to-image/", "https://www.neolemon.com/blog/best-ai-image-generator/"] },
+            { id: 'tti', cat: 'Text to Image', title: 'Blending Text, Product, and Background', desc: 'Combine text-strong models + structured prompts; inpaint text post-generation if needed.', keywords: '', solution: 'Combine text-strong models + structured prompts; inpaint text post-generation if needed.', solutionItems: [{ source: 'Yingtu (Nano Banana)', items: ['Combine text-strong models + structured prompts; inpaint text post-generation if needed.'] }], sources: ["https://www.mindstudio.ai/blog/what-is-ideogram-v2/", "https://yingtu.ai/en/blog/nano-banana-inpaint", "https://higgsfield.ai/blog/Top-Editing-Tool-in-2025-Nano-Banana-Pro-Inpaint"] },
+            { id: 'tti', cat: 'Text to Image', title: 'Realistic Materials and Physics', desc: 'Explicit surface/material prompts + physics-aware models (e.g., product photography templates).', keywords: '', solution: 'Explicit surface/material prompts + physics-aware models (e.g., product photography templates).', solutionItems: [{ source: 'NeoLemon', items: ['Explicit surface/material prompts + physics-aware models (e.g., product photography templates).'] }], sources: ["https://yenra.com/ai/text-to-image/", "https://www.neolemon.com/blog/best-ai-image-generator/"] },
+            { id: 'ttv', cat: 'Text to Video', title: 'Character Consistency Across Video Shots', desc: 'Use reference images + image-to-video mode (superior to pure text-to-video). Detailed subject redescription in every prompt; tools like Kling excel here. Seed/fixed references for multi-scene.', keywords: '', solution: 'Use reference images + image-to-video mode (superior to pure text-to-video). Detailed subject redescription in every prompt; tools like Kling excel here. Seed/fixed references for multi-scene.', solutionItems: [{ source: 'Magic Hour', items: ['Use reference images + image-to-video mode (superior to pure text-to-video)', 'Seed/fixed references for multi-scene.'] }, { source: 'WaveSpeed', items: ['Detailed subject redescription in every prompt; tools like Kling excel here.'] }], sources: ["https://magichour.ai/blog/how-to-use-reference-images-in-image-to-video", "https://www.aimagicx.com/blog/long-form-ai-video-character-consistency-guide-2026", "https://wavespeed.ai/blog/posts/kling-vs-runway-gen3-comparison-2026/"] },
+            { id: 'ttv', cat: 'Text to Video', title: 'Realistic Motion and Physics', desc: 'Simple motion descriptions first ("turns head and laughs, wind sways fabric"). Use motion brushes or reference videos for control. Physics improves in 2026 models but complex interactions (group dances) often need post-fix.', keywords: '', solution: 'Simple motion descriptions first ("turns head and laughs, wind sways fabric"). Use motion brushes or reference videos for control. Physics improves in 2026 models but complex interactions (group dances) often need post-fix.', solutionItems: [{ source: 'WaveSpeed', items: ['Simple motion descriptions first ("turns head and laughs, wind sways fabric")', 'Use motion brushes or reference videos for control.', 'Physics improves in 2026 models but complex interactions (group dances) often need post-fix.'] }], sources: ["https://wavespeed.ai/blog/posts/kling-vs-runway-gen3-comparison-2026/", "https://www.veo3ai.io/blog/veo-3-vs-runway-gen3-comparison-2026", "https://deepmind.google/models/veo/"] },
+            { id: 'ttv', cat: 'Text to Video', title: 'Controlling Camera Work and Pacing', desc: 'Explicit camera prompts ("slow dolly zoom, cinematic push-in"). Models like Runway/Veo support advanced camera semantics; test short clips iteratively.', keywords: '', solution: 'Explicit camera prompts ("slow dolly zoom, cinematic push-in"). Models like Runway/Veo support advanced camera semantics; test short clips iteratively.', solutionItems: [{ source: 'DeepMind (Veo)', items: ['Explicit camera prompts ("slow dolly zoom, cinematic push-in")'] }, { source: 'InVideo', items: ['Models like Runway/Veo support advanced camera semantics; test short clips iteratively.'] }], sources: ["https://www.veo3ai.io/blog/veo-3-vs-runway-gen3-comparison-2026", "https://deepmind.google/models/veo/", "https://invideo.io/blog/kling-vs-sora-vs-veo-vs-runway/"] },
+            { id: 'ttv', cat: 'Text to Video', title: 'Maintaining Story Flow', desc: 'Break into short clips (8-10s max) and stitch. Pure text-to-video unpredictable; image-to-video + consistent references better for sequences. Full narratives still require human editing.', keywords: '', solution: 'Break into short clips (8-10s max) and stitch. Pure text-to-video unpredictable; image-to-video + consistent references better for sequences. Full narratives still require human editing.', solutionItems: [{ source: 'Magic Hour', items: ['Break into short clips (8-10s max) and stitch.', 'Pure text-to-video unpredictable; image-to-video + consistent references better for sequences.', 'Full narratives still require human editing.'] }], sources: ["https://magichour.ai/blog/how-to-use-reference-images-in-image-to-video", "https://www.aimagicx.com/blog/long-form-ai-video-character-consistency-guide-2026"] },
+            { id: 'ttv', cat: 'Text to Video', title: 'Text and Logo Overlays in Video', desc: 'Generate base video then overlay in post (or use text-strong image models first). In-prompt text often warps; negative prompts help but not foolproof.', keywords: '', solution: 'Generate base video then overlay in post (or use text-strong image models first). In-prompt text often warps; negative prompts help but not foolproof.', solutionItems: [{ source: 'MindStudio', items: ['Generate base video then overlay in post (or use text-strong image models first)', 'In-prompt text often warps; negative prompts help but not foolproof.'] }], sources: ["https://www.mindstudio.ai/blog/what-is-ideogram-v2/", "https://www.aimagicx.com/blog/long-form-ai-video-character-consistency-guide-2026"] },
+            { id: 'ttv', cat: 'Text to Video', title: 'Avoiding Uncanny Valley and Stiffness', desc: 'Reference real footage or images; prompt natural expressions/mannerisms. Kling/Runway improving but "AI sheen" persists in human-focused ads.', keywords: '', solution: 'Reference real footage or images; prompt natural expressions/mannerisms. Kling/Runway improving but "AI sheen" persists in human-focused ads.', solutionItems: [{ source: 'Campaign Asia', items: ['Reference real footage or images; prompt natural expressions/mannerisms.'] }, { source: 'Digiday', items: ['Kling/Runway improving but "AI sheen" persists in human-focused ads.'] }], sources: ["https://www.campaignasia.com/article/ai-ads-and-the-uncanny-valley-problem/10e51cymjf3wpvkkmxu4qb5gao", "https://digiday.com/marketing/marketers-warm-to-ai-but-creative-challenges-and-legal-risks-still-loom/", "https://invideo.io/blog/kling-vs-sora-vs-veo-vs-runway/"] },
+            { id: 'ttv', cat: 'Text to Video', title: 'Building Longer Video Sequences', desc: 'Clip limits (8-10s) and continuity issues inherent; generate short consistent shots + stitch. No full fix yet—tools improve but longer outputs degrade.', keywords: '', solution: 'Clip limits (8-10s) and continuity issues inherent; generate short consistent shots + stitch. No full fix yet—tools improve but longer outputs degrade.', solutionItems: [{ source: 'AI MagicX', items: ['Clip limits (8-10s) and continuity issues inherent; generate short consistent shots + stitch.', 'No full fix yet—tools improve but longer outputs degrade.'] }], sources: ["https://www.aimagicx.com/blog/long-form-ai-video-character-consistency-guide-2026", "https://wavespeed.ai/blog/posts/kling-vs-runway-gen3-comparison-2026/"] },
+            { id: 'ttv', cat: 'Text to Video', title: 'Complex Multi-Subject Interactions', desc: 'Reference images + simple actions; advanced motion control emerging but physics glitches common in groups.', keywords: '', solution: 'Reference images + simple actions; advanced motion control emerging but physics glitches common in groups.', solutionItems: [{ source: 'WaveSpeed', items: ['Reference images + simple actions; advanced motion control emerging but physics glitches common in groups.'] }], sources: ["https://www.aimagicx.com/blog/long-form-ai-video-character-consistency-guide-2026", "https://wavespeed.ai/blog/posts/kling-vs-runway-gen3-comparison-2026/"] },
+            { id: 'ttv', cat: 'Text to Video', title: 'Consistent Style and Lighting in Video', desc: 'Reference images + repeated style descriptors.', keywords: '', solution: 'Reference images + repeated style descriptors.', solutionItems: [{ source: 'WaveSpeed', items: ['Reference images + repeated style descriptors.'] }], sources: ["https://www.aimagicx.com/blog/long-form-ai-video-character-consistency-guide-2026", "https://wavespeed.ai/blog/posts/kling-vs-runway-gen3-comparison-2026/", "https://magichour.ai/blog/how-to-use-reference-images-in-image-to-video"] },
+            { id: 'ttv', cat: 'Text to Video', title: 'Diverse Representation in Motion', desc: 'Diversity boosters in prompts; human oversight for biases (amplifies in motion).', keywords: '', solution: 'Diversity boosters in prompts; human oversight for biases (amplifies in motion).', solutionItems: [{ source: 'MDPI', items: ['Diversity boosters in prompts; human oversight for biases (amplifies in motion).'] }], sources: ["https://www.aimagicx.com/blog/long-form-ai-video-character-consistency-guide-2026", "https://www.mdpi.com/2076-3387/15/10/395"] },
+            { id: 'ttv', cat: 'Text to Video', title: 'Preventing Visual Bugs and Artifacts', desc: 'High-quality references + conservative motion prompts reduce; iterative generation.', keywords: '', solution: 'High-quality references + conservative motion prompts reduce; iterative generation.', solutionItems: [{ source: 'WaveSpeed', items: ['High-quality references + conservative motion prompts reduce; iterative generation.'] }], sources: ["https://www.aimagicx.com/blog/long-form-ai-video-character-consistency-guide-2026", "https://wavespeed.ai/blog/posts/kling-vs-runway-gen3-comparison-2026/"] },
+            { id: 'itv', cat: 'Image to Video', title: 'Preserving Subject Identity in Motion', desc: 'Upload high-fidelity reference; use "@Reference" tags or strength sliders (focus prompt on *changes* only, not restating image). Kling/Seedance excel at locking.', keywords: '', solution: 'Upload high-fidelity reference; use "@Reference" tags or strength sliders (focus prompt on *changes* only, not restating image). Kling/Seedance excel at locking.', solutionItems: [{ source: 'Magic Hour', items: ['Upload high-fidelity reference; use "@Reference" tags or strength sliders (focus prompt on *changes* only, not restating image)'] }, { source: 'InVideo', items: ['Kling/Seedance excel at locking.'] }], sources: ["https://magichour.ai/blog/how-to-use-reference-images-in-image-to-video", "https://wavespeed.ai/blog/posts/kling-vs-runway-gen3-comparison-2026/", "https://invideo.io/blog/kling-vs-sora-vs-veo-vs-runway/"] },
+            { id: 'itv', cat: 'Image to Video', title: 'Preventing Distortions and Melting', desc: 'High-res reference + conservative motion (simple actions first). Motion control/reference-to-video modes lock geometry.', keywords: '', solution: 'High-res reference + conservative motion (simple actions first). Motion control/reference-to-video modes lock geometry.', solutionItems: [{ source: 'WaveSpeed', items: ['High-res reference + conservative motion (simple actions first)', 'Motion control/reference-to-video modes lock geometry.'] }], sources: ["https://www.aimagicx.com/blog/long-form-ai-video-character-consistency-guide-2026", "https://wavespeed.ai/blog/posts/kling-vs-runway-gen3-comparison-2026/"] },
+            { id: 'itv', cat: 'Image to Video', title: 'Controlling Motion Speed and Style', desc: 'Describe action precisely ("slow head turn, natural fabric sway"); use driving video references for physics.', keywords: '', solution: 'Describe action precisely ("slow head turn, natural fabric sway"); use driving video references for physics.', solutionItems: [{ source: 'WaveSpeed', items: ['Describe action precisely ("slow head turn, natural fabric sway"); use driving video references for physics.'] }], sources: ["https://www.aimagicx.com/blog/long-form-ai-video-character-consistency-guide-2026", "https://wavespeed.ai/blog/posts/kling-vs-runway-gen3-comparison-2026/"] },
+            { id: 'itv', cat: 'Image to Video', title: 'Keeping Backgrounds and Lighting Stable', desc: 'Anchor reference strongly; prompt only motion/environment tweaks.', keywords: '', solution: 'Anchor reference strongly; prompt only motion/environment tweaks.', solutionItems: [{ source: 'WaveSpeed', items: ['Anchor reference strongly; prompt only motion/environment tweaks.'] }], sources: ["https://www.aimagicx.com/blog/long-form-ai-video-character-consistency-guide-2026", "https://wavespeed.ai/blog/posts/kling-vs-runway-gen3-comparison-2026/", "https://magichour.ai/blog/how-to-use-reference-images-in-image-to-video"] },
+            { id: 'itv', cat: 'Image to Video', title: 'Realistic Physics on Animated Subjects', desc: 'Natural phrasing + models with temporal consistency (Kling strong).', keywords: '', solution: 'Natural phrasing + models with temporal consistency (Kling strong).', solutionItems: [{ source: 'InVideo', items: ['Natural phrasing + models with temporal consistency (Kling strong).'] }], sources: ["https://wavespeed.ai/blog/posts/kling-vs-runway-gen3-comparison-2026/", "https://invideo.io/blog/kling-vs-sora-vs-veo-vs-runway/"] },
+            { id: 'itv', cat: 'Image to Video', title: 'Keeping Text and Logos Stable', desc: 'Generate without text or overlay post; in-prompt text distorts—use image-first workflow.', keywords: '', solution: 'Generate without text or overlay post; in-prompt text distorts—use image-first workflow.', solutionItems: [{ source: 'MindStudio', items: ['Generate without text or overlay post; in-prompt text distorts—use image-first workflow.'] }], sources: ["https://www.mindstudio.ai/blog/what-is-ideogram-v2/", "https://www.aimagicx.com/blog/long-form-ai-video-character-consistency-guide-2026"] },
+            { id: 'itv', cat: 'Image to Video', title: 'Smooth Camera Movements', desc: 'Explicit camera prompts + reference consistency.', keywords: '', solution: 'Explicit camera prompts + reference consistency.', solutionItems: [{ source: 'Veo3AI', items: ['Explicit camera prompts + reference consistency.'] }], sources: ["https://deepmind.google/models/veo/", "https://www.veo3ai.io/blog/veo-3-vs-runway-gen3-comparison-2026", "https://magichour.ai/blog/how-to-use-reference-images-in-image-to-video"] },
+            { id: 'itv', cat: 'Image to Video', title: 'Selective Motion Control', desc: 'Mask or reference selectively (emerging in 2026 tools).', keywords: '', solution: 'Mask or reference selectively (emerging in 2026 tools).', solutionItems: [{ source: 'WaveSpeed', items: ['Mask or reference selectively (emerging in 2026 tools).'] }], sources: ["https://www.aimagicx.com/blog/long-form-ai-video-character-consistency-guide-2026", "https://wavespeed.ai/blog/posts/kling-vs-runway-gen3-comparison-2026/"] },
+            { id: 'itv', cat: 'Image to Video', title: 'Avoiding Over-Animation', desc: 'Short durations + loop testing; reference strength adjustment.', keywords: '', solution: 'Short durations + loop testing; reference strength adjustment.', solutionItems: [{ source: 'WaveSpeed', items: ['Short durations + loop testing; reference strength adjustment.'] }], sources: ["https://magichour.ai/blog/how-to-use-reference-images-in-image-to-video", "https://wavespeed.ai/blog/posts/kling-vs-runway-gen3-comparison-2026/"] },
+            { id: 'itv', cat: 'Image to Video', title: 'Preventing Quality Drop and Flickering', desc: 'Clean/high-res references; denoise settings.', keywords: '', solution: 'Clean/high-res references; denoise settings.', solutionItems: [{ source: 'WaveSpeed', items: ['Clean/high-res references; denoise settings.'] }], sources: ["https://magichour.ai/blog/how-to-use-reference-images-in-image-to-video", "https://wavespeed.ai/blog/posts/kling-vs-runway-gen3-comparison-2026/"] },
+            { id: 'itv', cat: 'Image to Video', title: 'Creating Variations From a Reference', desc: 'Multiple generations from same reference with varied motion prompts.', keywords: '', solution: 'Multiple generations from same reference with varied motion prompts.', solutionItems: [{ source: 'WaveSpeed', items: ['Multiple generations from same reference with varied motion prompts.'] }], sources: ["https://magichour.ai/blog/how-to-use-reference-images-in-image-to-video", "https://wavespeed.ai/blog/posts/kling-vs-runway-gen3-comparison-2026/"] },
+            { id: 'itv', cat: 'Image to Video', title: 'Cultural Nuance in Animated Humans', desc: 'Detailed expression prompts + real references.', keywords: '', solution: 'Detailed expression prompts + real references.', solutionItems: [{ source: 'WaveSpeed', items: ['Detailed expression prompts + real references.'] }], sources: ["https://magichour.ai/blog/how-to-use-reference-images-in-image-to-video", "https://wavespeed.ai/blog/posts/kling-vs-runway-gen3-comparison-2026/"] },
+            { id: 'iti', cat: 'Image to Image', title: 'Targeted Edits That Keep Key Elements', desc: 'Mask/inpaint only changed areas; high reference strength for locked parts.', keywords: '', solution: 'Mask/inpaint only changed areas; high reference strength for locked parts.', solutionItems: [{ source: 'Yingtu (Nano Banana)', items: ['Mask/inpaint only changed areas; high reference strength for locked parts.'] }], sources: ["https://yingtu.ai/en/blog/nano-banana-inpaint", "https://higgsfield.ai/blog/Top-Editing-Tool-in-2025-Nano-Banana-Pro-Inpaint", "https://www.rundiffusion.com/multi-image-prompt-guide"] },
+            { id: 'iti', cat: 'Image to Image', title: 'Seamless Inpainting and Outpainting', desc: 'Use dedicated tools (e.g., Qwen Image-Edit, FLUX Fill); crop/stitch passes for clean seams.', keywords: '', solution: 'Use dedicated tools (e.g., Qwen Image-Edit, FLUX Fill); crop/stitch passes for clean seams.', solutionItems: [{ source: 'Yingtu (Nano Banana)', items: ['Use dedicated tools (e.g., Qwen Image-Edit, FLUX Fill); crop/stitch passes for clean seams.'] }], sources: ["https://yingtu.ai/en/blog/nano-banana-inpaint", "https://higgsfield.ai/blog/Top-Editing-Tool-in-2025-Nano-Banana-Pro-Inpaint"] },
+            { id: 'iti', cat: 'Image to Image', title: 'Maintaining Brand Colors and Style', desc: 'Style transfer with explicit brand references + color palette prompts.', keywords: '', solution: 'Style transfer with explicit brand references + color palette prompts.', solutionItems: [{ source: 'HubSpot', items: ['Style transfer with explicit brand references + color palette prompts.'] }], sources: ["https://www.hubspot.com/state-of-marketing", "https://www.ibm.com/think/topics/generative-ai-marketing", "https://www.rundiffusion.com/multi-image-prompt-guide"] },
+            { id: 'iti', cat: 'Image to Image', title: 'Generating Multiple Variants From One Image', desc: 'Iterative edits with locked references; generate series from same base.', keywords: '', solution: 'Iterative edits with locked references; generate series from same base.', solutionItems: [{ source: 'RunDiffusion', items: ['Iterative edits with locked references; generate series from same base.'] }], sources: ["https://higgsfield.ai/blog/Top-Editing-Tool-in-2025-Nano-Banana-Pro-Inpaint", "https://www.rundiffusion.com/multi-image-prompt-guide"] },
+            { id: 'iti', cat: 'Image to Image', title: 'Avoiding Over-Processing and AI Creep', desc: 'Conservative strength + detailed fidelity prompts.', keywords: '', solution: 'Conservative strength + detailed fidelity prompts.', solutionItems: [{ source: 'RunDiffusion', items: ['Conservative strength + detailed fidelity prompts.'] }], sources: ["https://higgsfield.ai/blog/Top-Editing-Tool-in-2025-Nano-Banana-Pro-Inpaint", "https://www.rundiffusion.com/multi-image-prompt-guide"] },
+            { id: 'iti', cat: 'Image to Image', title: 'Controlling Exactly What Changes', desc: 'Masking + region-specific prompts (e.g., "Magic Brush").', keywords: '', solution: 'Masking + region-specific prompts (e.g., "Magic Brush").', solutionItems: [{ source: 'Higgsfield', items: ['Masking + region-specific prompts (e.g., "Magic Brush").'] }], sources: ["https://yingtu.ai/en/blog/nano-banana-inpaint", "https://higgsfield.ai/blog/Top-Editing-Tool-in-2025-Nano-Banana-Pro-Inpaint"] },
+            { id: 'iti', cat: 'Image to Image', title: 'Fixing Photo Flaws Realistically', desc: 'Inpainting targeted areas + photorealistic descriptors.', keywords: '', solution: 'Inpainting targeted areas + photorealistic descriptors.', solutionItems: [{ source: 'Yingtu (Nano Banana)', items: ['Inpainting targeted areas + photorealistic descriptors.'] }], sources: ["https://yingtu.ai/en/blog/nano-banana-inpaint", "https://higgsfield.ai/blog/Top-Editing-Tool-in-2025-Nano-Banana-Pro-Inpaint"] },
+            { id: 'iti', cat: 'Image to Image', title: 'Consistent Style Transfers', desc: 'Neural style transfer + references; apply selectively.', keywords: '', solution: 'Neural style transfer + references; apply selectively.', solutionItems: [{ source: 'RunDiffusion', items: ['Neural style transfer + references; apply selectively.'] }], sources: ["https://www.rundiffusion.com/multi-image-prompt-guide", "https://higgsfield.ai/blog/Top-Editing-Tool-in-2025-Nano-Banana-Pro-Inpaint"] },
+            { id: 'iti', cat: 'Image to Image', title: 'Preventing Quality Loss When Upscaling', desc: 'Dedicated upscalers post-generation.', keywords: '', solution: 'Dedicated upscalers post-generation.', solutionItems: [{ source: 'Yingtu (Nano Banana)', items: ['Dedicated upscalers post-generation.'] }], sources: ["https://yingtu.ai/en/blog/nano-banana-inpaint", "https://www.rundiffusion.com/multi-image-prompt-guide"] },
+            { id: 'iti', cat: 'Image to Image', title: 'Keeping Text Sharp After Edits', desc: 'Avoid heavy transforms on text areas or overlay post.', keywords: '', solution: 'Avoid heavy transforms on text areas or overlay post.', solutionItems: [{ source: 'MindStudio', items: ['Avoid heavy transforms on text areas or overlay post.'] }], sources: ["https://yingtu.ai/en/blog/nano-banana-inpaint", "https://www.mindstudio.ai/blog/what-is-ideogram-v2/"] }
+        ];
+
+
+
+
+
+
+
+        // Scenario links to detail pages
+        function initScenarioLinks() {
+            const categories = ['tti', 'ttv', 'itv', 'iti'];
+            const arrowIcon = '<svg class="w-4 h-4 text-brand-muted opacity-0 group-hover:opacity-60 transition-opacity flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>';
+            
+            categories.forEach(catId => {
+                const section = document.getElementById(catId);
+                if (!section) return;
+                const items = section.querySelectorAll('.scenario-item');
+                const catScenarios = scenarios.filter(s => s.id === catId);
+                
+                items.forEach((item, idx) => {
+                    if (!catScenarios[idx]) return;
+                    const s = catScenarios[idx];
+                    const slug = s.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+                    const url = `scenarios/${slug}.html`;
+                    
+                    // Get the inner content
+                    const inner = item.innerHTML;
+                    
+                    // Replace the h4 to include arrow
+                    const newInner = inner.replace(
+                        /<h4 class="font-semibold text-brand-text mb-1">([^<]+)<\/h4>/,
+                        `<h4 class="font-semibold text-brand-text mb-1 flex items-center justify-between gap-2">$1 ${arrowIcon}</h4>`
+                    );
+                    
+                    // Create anchor wrapper
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.className = item.className + ' block group';
+                    link.innerHTML = newInner;
+                    
+                    item.parentNode.replaceChild(link, item);
+                });
+            });
+        }
+
+        initScenarioLinks();
+
+        function toggleChat() {
+            const panel = document.getElementById('chatPanel');
+            panel.classList.toggle('open');
+            if (panel.classList.contains('open')) {
+                setTimeout(() => document.getElementById('chatInput').focus(), 100);
+            }
+        }
+
+        function sendQuick(text) {
+            document.getElementById('chatInput').value = text;
+            sendMessage();
+        }
+
+        function addMessage(text, isUser) {
+            const container = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = 'chat-message ' + (isUser ? 'user' : 'bot');
+            div.innerHTML = text;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function showTyping() {
+            const container = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.id = 'typingIndicator';
+            div.className = 'chat-message bot';
+            div.innerHTML = '<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function hideTyping() {
+            const el = document.getElementById('typingIndicator');
+            if (el) el.remove();
+        }
+
+        function scrollToScenario(categoryId) {
+            toggleChat();
+            setTimeout(() => {
+                document.getElementById(categoryId).scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            addMessage(text, true);
+            input.value = '';
+            showTyping();
+            
+            setTimeout(() => {
+                hideTyping();
+                const response = findScenarios(text);
+                addMessage(response, false);
+            }, 600 + Math.random() * 400);
+        }
+
+        function findScenarios(query) {
+            const q = query.toLowerCase();
+            const words = q.split(/\s+/).filter(w => w.length > 2);
+            
+            // Check for category-only queries
+            const categoryMap = {
+                'text to image': 'tti', 'tti': 'tti', 'image generation': 'tti', 'prompt to image': 'tti',
+                'text to video': 'ttv', 'ttv': 'ttv', 'video generation': 'ttv', 'ai video': 'ttv',
+                'image to video': 'itv', 'itv': 'itv', 'animate image': 'itv', 'image animation': 'itv',
+                'image to image': 'iti', 'iti': 'iti', 'edit image': 'iti', 'restyle image': 'iti', 'transform image': 'iti'
+            };
+            
+            for (const [key, val] of Object.entries(categoryMap)) {
+                if (q.includes(key)) {
+                    const catScenarios = scenarios.filter(s => s.id === val);
+                    let html = `<p class="mb-3">Here are the key scenarios in <strong>${catScenarios[0].cat}</strong>:</p>`;
+                    catScenarios.slice(0, 5).forEach(s => {
+                        html += `<div class="result-card" onclick="scrollToScenario('${s.id}')"><div class="font-semibold text-sm text-brand-text">${s.title}</div><div class="text-xs text-brand-muted mt-0.5">${s.desc}</div></div>`;
+                    });
+                    if (catScenarios.length > 5) {
+                        html += `<p class="text-xs text-brand-muted mt-2">+ ${catScenarios.length - 5} more scenarios in this category. Scroll down to see all!</p>`;
+                    }
+                    html += `<div class="mt-3 pt-3 border-t border-brand-border"><button onclick="scrollToScenario('${val}')" class="text-accent-purple text-sm font-medium hover:underline">Jump to ${catScenarios[0].cat} section →</button></div>`;
+                    return html;
+                }
+            }
+            
+            // Score all scenarios
+            const scored = scenarios.map(s => {
+                let score = 0;
+                const allText = (s.title + ' ' + s.desc + ' ' + s.keywords).toLowerCase();
+                
+                // Exact phrase match gets high score
+                if (allText.includes(q)) score += 10;
+                
+                // Word matches
+                words.forEach(w => {
+                    if (s.title.toLowerCase().includes(w)) score += 4;
+                    if (s.keywords.includes(w)) score += 3;
+                    if (s.desc.toLowerCase().includes(w)) score += 2;
+                });
+                
+                return { ...s, score };
+            }).filter(s => s.score > 0).sort((a, b) => b.score - a.score);
+            
+            if (scored.length === 0) {
+                return `<p>I couldn't find an exact match. Try asking about a specific category like "Text to Image" or a topic like "brand consistency," "copyright," "lip-sync," or "upscaling."</p>
+                        <div class="flex flex-wrap gap-2 mt-3">
+                            <button onclick="sendQuick('brand style')" class="quick-chip px-3 py-1.5 bg-white border border-brand-border rounded-full text-xs text-brand-muted">brand style</button>
+                            <button onclick="sendQuick('video quality')" class="quick-chip px-3 py-1.5 bg-white border border-brand-border rounded-full text-xs text-brand-muted">video quality</button>
+                            <button onclick="sendQuick('image editing')" class="quick-chip px-3 py-1.5 bg-white border border-brand-border rounded-full text-xs text-brand-muted">image editing</button>
+                        </div>`;
+            }
+            
+            const top = scored.slice(0, 4);
+            let html = `<p class="mb-3">I found <strong>${scored.length}</strong> relevant scenario${scored.length > 1 ? 's' : ''} for you:</p>`;
+            
+            top.forEach(s => {
+                html += `<div class="result-card" onclick="scrollToScenario('${s.id}')"><div class="text-xs font-medium text-accent-purple mb-0.5">${s.cat}</div><div class="font-semibold text-sm text-brand-text">${s.title}</div><div class="text-xs text-brand-muted mt-0.5">${s.desc}</div></div>`;
+            });
+            
+            if (scored.length > 4) {
+                html += `<p class="text-xs text-brand-muted mt-2">+ ${scored.length - 4} more related scenarios</p>`;
+            }
+            
+            // If all results are from same category, add jump link
+            const cats = [...new Set(top.map(s => s.id))];
+            if (cats.length === 1) {
+                html += `<div class="mt-3 pt-3 border-t border-brand-border"><button onclick="scrollToScenario('${cats[0]}')" class="text-accent-purple text-sm font-medium hover:underline">See all in ${top[0].cat} →</button></div>`;
+            }
+            
+            return html;
+        }
+    </script>
+    <!-- Copy toast -->
+    <div id="copyToast" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-4 opacity-0 transition-all duration-300 z-[400] pointer-events-none">
+        <div class="px-5 py-2.5 bg-brand-text text-white text-sm font-medium rounded-full shadow-lg">
+            Link copied to clipboard
+        </div>
+    </div>
+</body>
+</html>
